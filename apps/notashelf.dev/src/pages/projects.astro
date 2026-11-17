@@ -1,298 +1,310 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
-import type { ProjectEntry } from "@lib/types";
+import {
+  categories,
+  classifyProject,
+  selectProjects,
+  readCatalogueState,
+  type ProjectRecord,
+} from "@lib/projectCatalogue";
 import { getCollection } from "astro:content";
+import "../styles/components/project-catalogue.scss";
 
-// Get all projects
-const allProjects = (await getCollection("projects")) as ProjectEntry[];
-const sortedProjects = allProjects.sort((a, b) => {
-  // First sort by active status (active first)
-  if (a.data.active && !b.data.active) return -1;
-  if (!a.data.active && b.data.active) return 1;
-
-  // Then sort by start date (newest first)
-  const dateB = b.data.startDate?.valueOf() ?? 0;
-  const dateA = a.data.startDate?.valueOf() ?? 0;
-  if (dateB !== dateA) {
-    return dateB - dateA;
+const projects: ProjectRecord[] = (await getCollection("projects")).map(
+  ({ id, data }) => ({
+    id,
+    title: data.title,
+    description: data.description ?? "",
+    sourceUrl: data.sourceUrl,
+    startDate: data.startDate?.toISOString() ?? null,
+    active: data.active,
+    tags: data.tags,
+    category: classifyProject(id),
+  }),
+);
+const sortedProjects = selectProjects(
+  projects,
+  readCatalogueState(new URLSearchParams()),
+);
+const activeCount = projects.filter((project) => project.active).length;
+const tagCounts = new Map<string, { label: string; count: number }>();
+for (const project of projects) {
+  for (const tag of new Set(project.tags.map((tag) => tag.toLowerCase()))) {
+    const entry = tagCounts.get(tag);
+    if (entry) entry.count++;
+    else
+      tagCounts.set(tag, {
+        label: project.tags.find((label) => label.toLowerCase() === tag)!,
+        count: 1,
+      });
   }
-
-  // Final tiebreaker: sort by id (guaranteed unique and stable)
-  return a.id.localeCompare(b.id);
-});
-
-// Count of active projects
-const activeProjectsCount = sortedProjects.filter((p) => p.data.active).length;
-
-// Format project start date. I'll try to define the date for each project
-// that gets added, but there *might* be projects of which I forgot the
-// creation date. In content config, date is optional and this handles
-// the case where it is *not* defined.
-const formatDate = (date: Date | undefined) => {
-  if (!date) return "Date Unknown";
-  return date.toLocaleDateString("en-US", {
-    year: "numeric",
+}
+const tags = [...tagCounts.entries()].sort(
+  (a, b) => b[1].count - a[1].count || a[0].localeCompare(b[0]),
+);
+const formatDate = (date: string) =>
+  new Date(date).toLocaleDateString("en-US", {
     month: "short",
+    year: "numeric",
+    timeZone: "UTC",
   });
-};
+const getYear = (date: string | null) => (date ? date.slice(0, 4) : "Undated");
 ---
 
-<BaseLayout title="Projects" description="Projects by NotAShelf">
-  <div class="projects-container">
-    <div class="projects-header">
-      <h1 class="page-title">Projects</h1>
-      <p class="page-description">
-        A collection of personal and open source projects I've worked on.
-        <span class="projects-stats">
-          Currently maintaining {activeProjectsCount} active projects.
-        </span>
-      </p>
+<BaseLayout
+  title="Projects"
+  description="Personal and open-source projects by NotAShelf, active and otherwise."
+>
+  <div class="projects-index">
+    <div class="projects-heading">
+      <h1>Projects</h1>
+      <p>Personal and open-source projects, active and otherwise.</p>
     </div>
 
-    <div class="projects-grid">
-      {sortedProjects.map((project) => (
-        <div class={`project-card ${!project.data.active ? "inactive" : ""}`}>
-          <div class="project-content">
-            <h2 class="project-title">
-              <a
-                href={project.data.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+    <section
+      id="catalogue"
+      class="catalogue"
+      aria-labelledby="catalogue-heading"
+    >
+      <h2 id="catalogue-heading" class="sr-only">
+        Project catalogue
+      </h2>
+      <div class="catalogue-controls" data-catalogue-controls hidden>
+        <form
+          class="catalogue-search"
+          role="search"
+          aria-label="Search projects"
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            aria-hidden="true"
+          >
+            <circle cx="10.5" cy="10.5" r="6.5" />
+            <path d="m16 16 5 5" />
+          </svg>
+          <label for="project-query" class="sr-only">
+            Search projects, descriptions, and tags
+          </label>
+          <input
+            id="project-query"
+            type="search"
+            name="q"
+            placeholder="Search projects, descriptions, and tags…"
+            autocomplete="off"
+            aria-controls="project-results"
+          />
+        </form>
+        <div class="catalogue-toolbar">
+          <div class="status-filters" role="group" aria-label="Project status">
+            <button type="button" data-status="all" aria-pressed="true">
+              All projects <span>{projects.length}</span>
+            </button>
+            <button type="button" data-status="active" aria-pressed="false">
+              Active <span>{activeCount}</span>
+            </button>
+            <button type="button" data-status="inactive" aria-pressed="false">
+              Inactive <span>{projects.length - activeCount}</span>
+            </button>
+          </div>
+          <label class="sort-control" for="project-sort">
+            Sort{" "}
+            <select id="project-sort">
+              <option value="newest">Newest started</option>
+              <option value="oldest">Oldest started</option>
+              <option value="name">Alphabetical</option>
+              <option value="relevance">Relevance</option>
+            </select>
+          </label>
+        </div>
+        <div class="tag-filters">
+          <span class="filter-label">Narrow by tag</span>
+          <div
+            class="tag-options"
+            role="group"
+            aria-label="Project tags (match all selected)"
+          >
+            {tags.map(([key, tag], index) => (
+              <button
+                type="button"
+                class="tag-filter"
+                data-tag={key}
+                data-extra-tag={index >= 6 ? "true" : undefined}
+                aria-pressed="false"
+                hidden={index >= 6}
               >
-                {project.data.title}
-              </a>
-            </h2>
-
-            <div class="project-meta">
-              <span class="project-date">
-                {formatDate(project.data.startDate)}
-              </span>
-              {project.data.active ? (
-                <span class="status-badge active">Active</span>
-              ) : (
-                <span class="status-badge inactive">Inactive</span>
-              )}
-            </div>
-
-            {project.data.description && (
-              <div class="description-container">
-                <p class="project-description">{project.data.description}</p>
-              </div>
-            )}
-
-            <div class="project-tags">
-              {project.data.tags.map((tag) => (
-                <span class="project-tag">{tag}</span>
+                {tag.label}
+                <span>{tag.count}</span>
+              </button>
+            ))}
+            <button
+              type="button"
+              class="more-tags"
+              aria-expanded="false"
+              data-more-tags
+            >
+              Show more <span aria-hidden="true">+</span>
+            </button>
+          </div>
+          <p class="tag-hint" data-tag-hint hidden>
+            Matching all selected tags.
+          </p>
+        </div>
+      </div>
+      <noscript>
+        <p class="catalogue-noscript">
+          The complete catalogue is listed below. Enable JavaScript to search,
+          filter, and sort projects.
+        </p>
+      </noscript>
+      <div class="catalogue-layout">
+        <aside
+          class="category-index"
+          aria-label="Project categories"
+          data-category-index
+          hidden
+        >
+          <div class="category-sticky">
+            <p class="filter-label">Categories</p>
+            <div
+              class="category-links"
+              role="group"
+              aria-label="Filter by category"
+            >
+              <button type="button" data-category="all" aria-pressed="true">
+                All categories <span>{projects.length}</span>
+              </button>
+              {categories.map((category) => (
+                <button
+                  type="button"
+                  data-category={category.id}
+                  aria-pressed="false"
+                >
+                  {category.label}
+                  <span>
+                    {
+                      projects.filter(
+                        (project) => project.category === category.id,
+                      ).length
+                    }
+                  </span>
+                </button>
               ))}
             </div>
-
-            <a
-              href={project.data.sourceUrl}
-              class="view-project"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              View Project →
-            </a>
           </div>
+        </aside>
+        <div class="catalogue-list">
+          <div class="results-summary">
+            <p
+              id="project-result-count"
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              {projects.length} projects
+            </p>
+            <button
+              type="button"
+              class="clear-filters"
+              data-clear-filters
+              hidden
+            >
+              Clear filters <span aria-hidden="true">×</span>
+            </button>
+          </div>
+          <div
+            class="active-filters"
+            data-active-filters
+            aria-label="Applied filters"
+            hidden
+          ></div>
+          <ol id="project-results" class="project-results" role="list">
+            {sortedProjects.map((project, index) => (
+              <li data-project-id={project.id}>
+                <div
+                  class="year-heading"
+                  data-year-heading
+                  hidden={
+                    index > 0 &&
+                    getYear(sortedProjects[index - 1].startDate) ===
+                      getYear(project.startDate)
+                  }
+                >
+                  {getYear(project.startDate)}
+                </div>
+                <article class="project-entry">
+                  <div class="entry-heading">
+                    <h3>
+                      <a
+                        href={project.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {project.title}
+                        <span class="entry-arrow" aria-hidden="true">
+                          ↗
+                        </span>
+                        <span class="sr-only">
+                          {" "}
+                          repository (opens in a new tab)
+                        </span>
+                      </a>
+                    </h3>
+                    <div class="entry-meta">
+                      <span
+                        class:list={[
+                          "entry-status",
+                          { "is-active": project.active },
+                        ]}
+                      >
+                        {project.active ? "Active" : "Inactive"}
+                      </span>
+                      {project.startDate ? (
+                        <time datetime={project.startDate}>
+                          {formatDate(project.startDate)}
+                        </time>
+                      ) : (
+                        <span>Undated</span>
+                      )}
+                    </div>
+                  </div>
+                  {project.description && (
+                    <p class="entry-description">{project.description}</p>
+                  )}
+                  <ul class="entry-tags" aria-label="Technologies">
+                    {project.tags.map((tag) => (
+                      <li>{tag}</li>
+                    ))}
+                  </ul>
+                </article>
+              </li>
+            ))}
+          </ol>
+          <div class="empty-results" data-empty-results hidden>
+            <h3>No projects match this combination.</h3>
+            <p>Try a broader search or remove a filter.</p>
+            <button type="button" data-clear-filters>
+              Reset catalogue <span aria-hidden="true">→</span>
+            </button>
+          </div>
+          <a href="#catalogue" class="back-to-catalogue">
+            Back to catalogue <span aria-hidden="true">↑</span>
+          </a>
         </div>
-      ))}
-    </div>
+      </div>
+    </section>
+    <script
+      id="project-catalogue-data"
+      type="application/json"
+      set:html={JSON.stringify(projects).replace(/</g, "\\u003c")}
+    />
   </div>
 </BaseLayout>
 
-<style lang="scss">
-  @use "sass:color";
-  @use "../styles/global" as *;
-
-  .projects-container {
-    max-width: var(--container-width, 1200px);
-    margin: 0 auto;
-    padding: 2rem 0 4rem;
-  }
-
-  .projects-header {
-    margin-bottom: 2rem;
-    position: relative;
-  }
-
-  .page-title {
-    font-size: 2rem;
-    margin-bottom: 0.5rem;
-    font-weight: 700;
-  }
-
-  .page-description {
-    color: $text-description;
-    margin-bottom: 0.5rem;
-    font-size: 1.1rem;
-    max-width: 60ch;
-    line-height: 1.5;
-  }
-
-  .projects-stats {
-    display: inline-block;
-    margin-top: 0.5rem;
-    font-weight: 500;
-    color: color.scale($secondary, $lightness: 10%);
-  }
-
-  .projects-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 1.5rem;
-  }
-
-  .project-card {
-    background-color: $card-bg;
-    border-radius: $radius-xl;
-    overflow: hidden;
-    @include smooth-transition(all, 0.3s);
-    border: 1px solid $card-border;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
-    position: relative;
-
-    &:hover {
-      transform: translateY(-4px);
-      background-color: $card-hover-bg;
-      @include soft-shadow("project");
-      border-color: color.scale($primary, $lightness: 20%);
-    }
-
-    &.inactive {
-      opacity: 0.7;
-
-      &:hover {
-        opacity: 0.9;
-      }
-    }
-  }
-
-  .project-content {
-    padding: 1.5rem;
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-  }
-
-  .project-title {
-    font-size: 1.25rem;
-    margin-bottom: 0.75rem;
-    line-height: 1.4;
-
-    a {
-      color: $secondary;
-      text-decoration: none;
-      transition: color 0.2s ease;
-      position: relative;
-
-      &:after {
-        content: "";
-        position: absolute;
-        bottom: -2px;
-        left: 0;
-        width: 0;
-        height: 1px;
-        background: color.scale($primary, $lightness: 40%);
-        transition: width 0.3s ease;
-      }
-
-      &:hover {
-        color: color.scale($primary, $lightness: 40%);
-
-        &:after {
-          width: 100%;
-        }
-      }
-    }
-  }
-
-  .project-meta {
-    display: flex;
-    align-items: center;
-    margin-bottom: 0.75rem;
-    font-size: 0.85rem;
-    gap: 0.75rem;
-  }
-
-  .project-date {
-    color: $text-date;
-  }
-
-  .description-container {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .project-description {
-    margin-bottom: 1rem;
-    font-size: 0.95rem;
-    color: $text-project-desc;
-    line-height: 1.5;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-  }
-
-  .status-badge {
-    @include pill-tag;
-
-    &.active {
-      background-color: $pill-bg;
-      color: $secondary;
-      border: 1px solid color.scale($primary, $lightness: 15%);
-    }
-
-    &.inactive {
-      background-color: $pill-dim;
-      color: $text-date;
-      border: 1px solid color.scale($primary, $lightness: 0%);
-    }
-  }
-
-  .project-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
-  }
-
-  .project-tag {
-    @include pill-tag;
-    background-color: $tag-bg;
-    color: $text-tag;
-    padding: 0.25rem 0.6rem;
-    font-size: 0.75rem;
-    @include smooth-transition;
-
-    &:hover {
-      background-color: $card-bg-alt;
-      transform: translateY(-1px);
-    }
-  }
-
-  .view-project {
-    @include interactive-link;
-    margin-top: auto;
-    font-weight: 500;
-    font-size: 0.9rem;
-    align-self: flex-start;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    transition:
-      transform 0.2s ease,
-      color 0.2s ease;
-
-    &:hover {
-      color: color.scale($secondary, $lightness: 15%);
-      transform: translateX(3px);
-    }
-  }
-</style>
+<script>
+  import "../scripts/project-catalogue";
+</script>
