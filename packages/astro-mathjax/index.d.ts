@@ -1,15 +1,5 @@
-import type { AstroIntegration } from "astro";
-
-export interface MathJaxSvgOptions {
-  fontCache?: "local" | "global" | "none";
-  scale?: number;
-  minScale?: number;
-}
-
-export interface AstroMathJaxOptions {
-  svg?: MathJaxSvgOptions;
-}
-
-export default function mathjax(
-  options?: AstroMathJaxOptions,
-): AstroIntegration;
+export {
+  default,
+  type AstroMathJaxOptions,
+  type MathJaxSvgOptions,
+} from "./src/index.js";
