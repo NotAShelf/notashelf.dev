@@ -85,9 +85,12 @@ const {
     {showBackgroundGrid && <div class="background-pattern" />}
 
     <div class="page-container">
+      <a class="skip-link" href="#main-content">
+        Skip to content
+      </a>
       <Navigation />
 
-      <main class="content-wrapper">
+      <main id="main-content" class="content-wrapper" tabindex="-1">
         <slot />
       </main>
 
@@ -123,9 +126,26 @@ const {
     padding: 0 1rem;
   }
 
+  .skip-link {
+    position: fixed;
+    inset-block-start: 0.5rem;
+    inset-inline-start: 1rem;
+    z-index: 101;
+    padding: 0.5rem 0.75rem;
+    background: $primary;
+    color: $secondary;
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+
+    &:not(:focus) {
+      clip-path: inset(50%);
+    }
+  }
+
   .content-wrapper {
     @extend %base-container;
     padding: 0;
+    scroll-margin-block-start: 5rem;
   }
 
   .content-wrapper > * {
