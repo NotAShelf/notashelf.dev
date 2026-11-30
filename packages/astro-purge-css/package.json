@@ -25,6 +25,7 @@
   "dependencies": {
     "cssnano": "^9.1.2",
     "glob": "^13.0.6",
+    "parse5": "^7.3.0",
     "postcss": "^8.5.28",
     "purgecss": "^8.0.0"
   },
