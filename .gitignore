@@ -20,3 +20,6 @@ result*
 # Stryker
 **/.stryker-tmp*
 **/reports*
+
+# Vitest
+**/.vitest/json
