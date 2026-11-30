@@ -2,24 +2,36 @@
   "name": "vite-copyright-replace",
   "version": "1.0.2",
   "description": "A Vite plugin that inserts the current year to the HTML file during build. Useful for adding a copyright year to the HTML file.",
-  "main": "index.ts",
+  "main": "./index.ts",
   "type": "module",
-  "types": "index.ts",
+  "types": "./index.ts",
   "exports": {
     ".": {
-      "import": "./index.ts",
-      "types": "./index.ts"
+      "types": "./index.ts",
+      "import": "./index.ts"
+    }
+  },
+  "publishConfig": {
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
     }
   },
   "files": [
-    "index.ts",
+    "dist/index.js",
+    "dist/index.d.ts",
     "LICENSE"
   ],
   "scripts": {
     "build": "tsc",
     "test": "vitest",
     "test:run": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "prepack": "pnpm run build"
   },
   "devDependencies": {
     "typescript": "^6.0.3",
