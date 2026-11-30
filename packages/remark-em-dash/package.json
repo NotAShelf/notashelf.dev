@@ -3,11 +3,27 @@
   "version": "1.0.0",
   "description": "Remark plugin to convert double and triple dashes to en and em dashes",
   "type": "module",
-  "main": "index.ts",
-  "types": "index.d.ts",
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "exports": {
+    ".": {
+      "types": "./index.ts",
+      "import": "./index.ts"
+    }
+  },
+  "publishConfig": {
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    }
+  },
   "files": [
-    "index.ts",
-    "index.d.ts",
+    "dist/index.js",
+    "dist/index.d.ts",
     "README.md",
     "LICENSE"
   ],
@@ -16,7 +32,7 @@
     "test": "vitest",
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "prepublishOnly": "npm run build"
+    "prepack": "pnpm run build"
   },
   "keywords": [
     "remark",
@@ -37,11 +53,11 @@
     "remark-parse": "^11.0.0",
     "remark-stringify": "^11.0.0",
     "typescript": "^6.0.3",
-    "unified": "^11.0.5",
     "vitest": "^5.0.3"
   },
   "dependencies": {
     "@types/mdast": "^4.0.4",
+    "unified": "^11.0.5",
     "unist-util-visit": "^5.1.0"
   }
 }
