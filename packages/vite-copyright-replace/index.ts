@@ -31,6 +31,12 @@ export function copyrightYearPlugin(
   // Pre-compile extension set for efficient lookups
   const validExtensions = new Set([".astro", ".ts", ".js", ".svelte"]);
 
+  function replacePlaceholder(source: string): string | undefined {
+    if (source.includes(placeholder)) {
+      return source.replaceAll(placeholder, copyrightYear);
+    }
+  }
+
   return {
     name: "copyright-year",
     enforce: "pre",
@@ -49,23 +55,23 @@ export function copyrightYearPlugin(
         return null;
       }
 
-      // Replace the placeholder with the copyright year
-      if (code.includes(placeholder)) {
-        if (isProduction) {
-          const fileName = id.split("/").pop() || id;
-          this.info(
-            `Replacing ${placeholder} with ${copyrightYear} in ${fileName}`,
-          );
-        }
-        const transformedCode = code.replaceAll(placeholder, copyrightYear);
-
-        return {
-          code: transformedCode,
-          map: null,
-        };
+      const transformedCode = replacePlaceholder(code);
+      if (transformedCode === undefined) {
+        return null;
       }
 
-      return null;
+      if (isProduction) {
+        const fileName = id.split("/").pop() || id;
+        this.info(
+          `Replacing ${placeholder} with ${copyrightYear} in ${fileName}`,
+        );
+      }
+
+      return { code: transformedCode, map: null };
+    },
+    transformIndexHtml: {
+      order: "pre",
+      handler: replacePlaceholder,
     },
   };
 }

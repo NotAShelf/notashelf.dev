@@ -1,3 +1,7 @@
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { build } from "vite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { copyrightYearPlugin } from "../index";
 
@@ -62,5 +66,48 @@ describe("copyright year replacement", () => {
     expect(
       await transform("__COPYRIGHT_YEAR__", "/site/node_modules/lib/footer.ts"),
     ).toBeNull();
+  });
+
+  it("replaces literal placeholders in Vite HTML entries before bundling inline modules", async () => {
+    const root = await mkdtemp(join(tmpdir(), "vite-copyright-replace-"));
+    try {
+      const placeholder = "(YEAR).$";
+      const startYear = new Date().getFullYear();
+      const plugin = copyrightYearPlugin({ placeholder, startYear });
+      await writeFile(
+        join(root, "index.html"),
+        `<!doctype html><html><body>
+<footer>© ${placeholder} and ${placeholder}</footer>
+<script type="module">console.log("Copyright ${placeholder}");</script>
+</body></html>`,
+      );
+
+      const result = await build({
+        root,
+        configFile: false,
+        logLevel: "silent",
+        plugins: [plugin],
+        build: { write: false },
+      });
+      const outputs = Array.isArray(result) ? result : [result];
+      const files = outputs.flatMap((output) =>
+        "output" in output ? output.output : [],
+      );
+
+      expect(
+        files.find((file) => file.fileName === "index.html"),
+      ).toMatchObject({
+        source: expect.stringContaining(
+          `<footer>© ${startYear} and ${startYear}</footer>`,
+        ),
+      });
+      expect(
+        files.find((file) => file.type === "chunk" && file.isEntry),
+      ).toMatchObject({
+        code: expect.stringContaining(`Copyright ${startYear}`),
+      });
+    } finally {
+      await rm(root, { force: true, recursive: true });
+    }
   });
 });
