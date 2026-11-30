@@ -32,4 +32,13 @@ describe("configuration errors", () => {
       astroEmailObfuscation({ methods: ["rot18", "http-redirect"] }),
     ).toThrow("redirectBaseUrl is required when using http-redirect method");
   });
+
+  it("rejects malformed path patterns before processing any files", () => {
+    expect(() => astroEmailObfuscation({ excludePathPattern: "[" })).toThrow(
+      expect.objectContaining({
+        message: "Invalid excludePathPattern for email obfuscation",
+        cause: expect.any(SyntaxError),
+      }),
+    );
+  });
 });

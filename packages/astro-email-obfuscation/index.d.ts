@@ -1,21 +1,5 @@
 import type { AstroIntegration } from "astro";
 
-/**
- * Available obfuscation methods with their effectiveness and characteristics.
- *
- * Highly Effective (JavaScript-based):
- * - "rot18": ROT13+ROT5 encoding with click-to-reveal (maintains high bot resistance)
- * - "js-concat": Dynamic email assembly using JavaScript string concatenation
- * - "js-interaction": Email revealed only after user interaction (click/hover)
- * - "svg": Email rendered inside inline SVG element (invisible to most crawlers)
- * - "css-hidden": Uses display:none with CSS/JS reassembly
- * - "http-redirect": Server-side redirect to reconstruct email (requires backend)
- *
- * Moderately Effective (Static but combinable):
- * - "reverse": Simple string reversal (less effective alone, better when combined)
- * - "base64": Base64 encoding (less effective alone, better when combined)
- * - "deconstruct": Character array reconstruction (less effective alone)
- */
 type ObfuscationMethod =
   | "rot18"
   | "js-concat"
