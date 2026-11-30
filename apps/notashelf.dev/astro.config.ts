@@ -127,7 +127,7 @@ export default defineConfig({
   markdown: {
     processor: unified({
       gfm: true,
-      smartypants: true,
+      smartypants: { dashes: false },
       remarkPlugins: [remarkEmDash, [remarkToc, { heading: "contents" }]],
       rehypePlugins: [
         [
