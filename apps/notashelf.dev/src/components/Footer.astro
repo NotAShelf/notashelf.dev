@@ -138,9 +138,8 @@ const gitRevision = import.meta.env.GIT_REV || "development";
       }
 
       .footer-row {
-        display: flex;
-        flex-direction: row;
-        justify-content: space-between;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
         align-items: center;
         width: 100%;
         gap: 1.5rem;
@@ -156,7 +155,6 @@ const gitRevision = import.meta.env.GIT_REV || "development";
 
       .footer-left {
         justify-content: flex-start;
-        flex: 1 1 0;
         flex-wrap: wrap;
       }
 
@@ -164,13 +162,11 @@ const gitRevision = import.meta.env.GIT_REV || "development";
         flex-direction: column;
         justify-content: center;
         align-items: center;
-        flex: 2 1 0;
         gap: 0.3em;
       }
 
       .footer-right {
         justify-content: flex-end;
-        flex: 1 1 0;
       }
 
       .legal-link {
@@ -195,9 +191,13 @@ const gitRevision = import.meta.env.GIT_REV || "development";
       .footer-icons {
         display: flex;
         align-items: center;
-        gap: 10px;
 
         a {
+          display: grid;
+          place-items: center;
+          inline-size: 44px;
+          block-size: 44px;
+          margin: 0;
           color: $secondary;
           text-decoration: none;
           opacity: 0.8;
@@ -356,6 +356,7 @@ const gitRevision = import.meta.env.GIT_REV || "development";
           padding-right: 0.5em;
         }
         .footer-row {
+          display: flex;
           flex-direction: column;
           gap: 0.5em;
           align-items: stretch;
