@@ -76,13 +76,6 @@ const affiliations: ProcessedAffiliation[] = await Promise.all(
   }),
 );
 
-const techBadges = [
-  { icon: "snowflake", tooltip: "NixOS" },
-  { icon: "linux", tooltip: "Linux" },
-  { icon: "rust", tooltip: "Rust" },
-  { icon: "golang", tooltip: "Go" },
-];
-
 const contactOptions = [
   {
     label: "Email",
@@ -139,55 +132,53 @@ const skillCategories = [
 >
   <section class="about-container">
     <div class="about-header fade-in">
-      <div class="profile-image-container">
-        <div class="profile-image-wrapper">
-          <Image
-            src={Avatar}
-            alt="Profile Picture"
-            width={120}
-            height={120}
-            class="profile-image"
-            loading="lazy"
-            decoding="async"
-            sizes="(max-width: 480px) 100px, 120px"
-          />
-        </div>
-        <div class="tech-badges">
-          {techBadges.map((badge) => (
-            <span class="tech-badge">
-              <Icon name={badge.icon} />
-            </span>
-          ))}
-        </div>
-      </div>
       <div class="about-intro">
-        <h1>Hey, I'm raf</h1>
+        <h1 id="about-heading" class="reveal-text">
+          Hey, I'm raf
+        </h1>
         <p class="lead">
           Sailor, political scientist, academic, FOSS contributor, and digital
           artist. I'm passionate about operating systems, open-source software,
           and system administration.
         </p>
         <div class="about-links">
+          <a href="#contact" class="cta-button primary">
+            <Icon name="envelope" aria-hidden="true" /> Get in Touch
+          </a>
           <a
             href="https://github.com/NotAShelf"
-            class="social-link"
+            class="cta-button"
             target="_blank"
             rel="noopener"
           >
-            <Icon name="github" /> GitHub
-          </a>
-          <a href="#contact" class="social-link highlight">
-            <Icon name="envelope" /> Contact
+            <Icon name="github" aria-hidden="true" /> GitHub
           </a>
           <a
             href="https://github.com/sponsors/NotAShelf"
-            class="social-link highlight"
+            class="cta-button sponsor"
             target="_blank"
             rel="noopener"
           >
             <Icon name="heart" aria-hidden="true" /> Sponsor
+            <span class="sparkles" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </span>
           </a>
         </div>
+      </div>
+      <div class="profile-image-wrapper">
+        <Image
+          src={Avatar}
+          alt="Profile Picture"
+          width={256}
+          height={256}
+          class="profile-picture"
+          loading="eager"
+          decoding="async"
+          sizes="(max-width: 600px) 96px, 152px"
+        />
       </div>
     </div>
 
@@ -318,6 +309,32 @@ const skillCategories = [
   </section>
 </BaseLayout>
 
+<script>
+  const greetings = [
+    "Hey, I'm raf",
+    "Howdy, I'm raf",
+    "Hi there, I'm raf",
+    "Hello! I'm raf",
+    "Oh, hey. I'm raf",
+  ];
+
+  const headingAnimations = [
+    "reveal-text",
+    "reveal-text-up",
+    "reveal-text-fade",
+  ];
+
+  const heading = document.getElementById("about-heading");
+  if (heading) {
+    heading.textContent =
+      greetings[Math.floor(Math.random() * greetings.length)];
+    heading.classList.remove("reveal-text");
+    heading.classList.add(
+      headingAnimations[Math.floor(Math.random() * headingAnimations.length)],
+    );
+  }
+</script>
+
 <style lang="scss">
   @use "../styles/global" as *;
   @use "sass:color";
@@ -330,182 +347,270 @@ const skillCategories = [
   }
 
   .about-header {
-    display: flex;
+    --avatar: 152px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--avatar);
     align-items: center;
-    gap: 2.5rem;
+    gap: 3rem;
     margin-bottom: 3rem;
-    padding-bottom: 2rem;
+    padding-bottom: 2.5rem;
     border-bottom: 1px solid $border-light;
   }
 
-  .profile-image-container {
-    position: relative;
-    flex-shrink: 0;
-  }
-
   .profile-image-wrapper {
-    width: 160px;
-    height: 160px;
-    overflow: hidden;
-    border-radius: 50%;
+    width: var(--avatar);
+    height: var(--avatar);
 
     :global(img) {
+      display: block;
       width: 100%;
       height: 100%;
       object-fit: cover;
       border-radius: 50%;
-    }
-  }
-
-  .profile-image {
-    // Keeping this class for backward compatibility
-  }
-
-  .tech-badges {
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    display: flex;
-    gap: 0.5rem;
-    transform: translateY(30%);
-  }
-
-  .tech-badge {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    background: color.adjust(
-      color.scale($primary, $lightness: 10%),
-      $alpha: -0.7
-    );
-    border-radius: 50%;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-    color: $secondary;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    position: relative;
-
-    &:hover {
-      transform: translateY(-3px);
-      background: color.adjust(
-        color.scale($primary, $lightness: 15%),
-        $alpha: -0.6
-      );
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      box-shadow:
+        0 0 0 6px rgba(255, 255, 255, 0.03),
+        0 6px 16px rgba(0, 0, 0, 0.2);
     }
 
-    svg {
-      width: 16px;
-      height: 16px;
-    }
-  }
+    @media (prefers-reduced-motion: no-preference) {
+      :global(img) {
+        transition:
+          transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+          box-shadow 0.3s ease;
 
-  .tooltip {
-    @include rounded-border;
-    @include smooth-transition;
-    position: absolute;
-    top: -35px;
-    left: 50%;
-    transform: translateX(-50%) translateY(5px);
-    background: rgba(0, 0, 0, 0.8);
-    color: white;
-    padding: 0.4rem 0.8rem;
-    font-size: 0.75rem;
-    white-space: nowrap;
-    opacity: 0;
-    pointer-events: none;
-
-    &.visible {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    &:after {
-      content: "";
-      position: absolute;
-      bottom: -5px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 0;
-      height: 0;
-      border-left: 5px solid transparent;
-      border-right: 5px solid transparent;
-      border-top: 5px solid rgba(0, 0, 0, 0.8);
+        &:hover {
+          transform: scale(1.05) rotate(-2deg);
+          box-shadow:
+            0 0 0 6px rgba(255, 255, 255, 0.03),
+            0 10px 24px rgba(0, 0, 0, 0.25);
+        }
+      }
     }
   }
 
   .about-intro {
-    flex: 1;
+    min-width: 0;
 
     h1 {
-      font-size: 1.8rem;
-      margin: 0 0 1rem;
-      line-height: 1.2;
-      background: linear-gradient(
-        to right,
-        $secondary,
-        color.scale($secondary, $lightness: -15%)
-      );
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      color: transparent;
+      position: relative;
+      width: fit-content;
+      overflow: hidden;
+      margin: 0 0 0.75rem;
+      font-size: 2.2rem;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: $secondary;
+
+      @media (prefers-reduced-motion: no-preference) {
+        &.reveal-text::after,
+        &.reveal-text-up::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: color.scale($primary, $lightness: -2%);
+        }
+
+        &.reveal-text::after {
+          transform: translateX(-100%);
+          animation: about-reveal 1.2s cubic-bezier(0.77, 0, 0.18, 1) forwards;
+        }
+
+        &.reveal-text-up::after {
+          transform: translateY(100%);
+          animation: about-reveal-up 1.2s cubic-bezier(0.77, 0, 0.18, 1)
+            forwards;
+        }
+
+        &.reveal-text-fade {
+          opacity: 0;
+          filter: blur(8px);
+          animation: about-reveal-fade 1s cubic-bezier(0.25, 0.46, 0.45, 0.94)
+            forwards;
+        }
+      }
     }
 
     .lead {
-      font-size: 1.1rem;
-      line-height: 1.6;
-      margin-bottom: 1.5rem;
-      color: color.scale($secondary, $lightness: -10%);
+      margin: 0 0 1.75rem;
+      color: $text-muted;
+      font-size: 1.05rem;
+      line-height: 1.65;
+      text-wrap: pretty;
+    }
+  }
+
+  @keyframes about-reveal {
+    0% {
+      transform: translateX(-100%);
+    }
+    50% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes about-reveal-up {
+    0% {
+      transform: translateY(100%);
+    }
+    50% {
+      transform: translateY(0);
+    }
+    100% {
+      transform: translateY(-100%);
+    }
+  }
+
+  @keyframes about-reveal-fade {
+    0% {
+      opacity: 0;
+      filter: blur(8px);
+      transform: translateY(4px);
+    }
+    100% {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateY(0);
     }
   }
 
   .about-links {
     display: flex;
-    gap: 1rem;
     flex-wrap: wrap;
+    gap: 1.25rem;
   }
 
-  .social-link {
-    @include button-base;
+  .cta-button {
+    @include rounded-border;
+    position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 1rem;
-    font-weight: 500;
-    border: 1px solid $border-light;
-    transition-property: background-color;
+    gap: 0.55rem;
+    padding: 0.65rem 1.4rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    color: $secondary;
+    background-color: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 
-    &:hover {
-      background: $button-bg-hover;
+    &:hover,
+    &:focus-visible {
+      color: $secondary;
+      background-color: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    &.primary {
+      background-color: $button-bg;
+      border-color: $button-bg;
+
+      &:hover,
+      &:focus-visible {
+        background-color: $button-bg-hover;
+        border-color: $button-bg-hover;
+      }
+    }
+
+    :global(svg) {
+      width: 1em;
+      height: 1em;
+      flex-shrink: 0;
     }
 
     @media (prefers-reduced-motion: no-preference) {
-      transition-property: background-color, transform;
-
       &:hover {
         transform: translateY(-2px);
       }
-    }
 
-    &.highlight {
-      background: color.adjust(
-        color.scale($primary, $lightness: 10%),
-        $alpha: -0.7
-      );
-
-      &:hover {
-        background: color.adjust(
-          color.scale($primary, $lightness: 15%),
-          $alpha: -0.6
-        );
+      &:active {
+        transform: translateY(0);
       }
     }
+  }
 
-    svg {
-      width: 16px;
-      height: 16px;
+  .sparkles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    span {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: $secondary;
+      clip-path: polygon(
+        50% 0,
+        61% 39%,
+        100% 50%,
+        61% 61%,
+        50% 100%,
+        39% 61%,
+        0 50%,
+        39% 39%
+      );
+      opacity: 0;
+      transform: scale(0);
+    }
+
+    span:nth-child(1) {
+      top: -5px;
+      right: 14px;
+    }
+
+    span:nth-child(2) {
+      bottom: -4px;
+      right: -4px;
+      width: 7px;
+      height: 7px;
+    }
+
+    span:nth-child(3) {
+      top: 30%;
+      left: -5px;
+      width: 6px;
+      height: 6px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sponsor:hover .sparkles span,
+    .sponsor:focus-visible .sparkles span {
+      animation: sparkle 0.7s ease-out forwards;
+    }
+
+    .sponsor:hover .sparkles span:nth-child(2),
+    .sponsor:focus-visible .sparkles span:nth-child(2) {
+      animation-delay: 0.12s;
+    }
+
+    .sponsor:hover .sparkles span:nth-child(3),
+    .sponsor:focus-visible .sparkles span:nth-child(3) {
+      animation-delay: 0.24s;
+    }
+  }
+
+  @keyframes sparkle {
+    0% {
+      opacity: 0;
+      transform: scale(0) rotate(0deg);
+    }
+    40% {
+      opacity: 1;
+      transform: scale(1) rotate(45deg);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(0.4) rotate(90deg);
     }
   }
 
@@ -716,23 +821,12 @@ const skillCategories = [
 
   @media (max-width: 768px) {
     .about-header {
-      flex-direction: column;
-      text-align: center;
+      --avatar: 128px;
       gap: 2rem;
     }
 
-    .profile-image-container {
-      margin: 0 auto;
-    }
-
-    .about-intro {
-      h1 {
-        font-size: 1.6rem;
-      }
-    }
-
-    .about-links {
-      justify-content: center;
+    .about-intro h1 {
+      font-size: 2rem;
     }
 
     .skills-container {
@@ -741,19 +835,29 @@ const skillCategories = [
   }
 
   @media (max-width: 600px) {
+    .about-header {
+      --avatar: 96px;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      padding-bottom: 2rem;
+    }
+
+    .profile-image-wrapper {
+      order: -1;
+    }
+
     .affiliations-grid {
       grid-template-columns: 1fr;
     }
   }
 
   @media (max-width: 480px) {
-    .skills-container {
-      grid-template-columns: 1fr;
+    .about-intro h1 {
+      font-size: 1.7rem;
     }
 
-    .social-link {
-      width: 100%;
-      justify-content: center;
+    .skills-container {
+      grid-template-columns: 1fr;
     }
   }
 </style>
