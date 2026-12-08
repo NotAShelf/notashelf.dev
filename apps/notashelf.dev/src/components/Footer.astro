@@ -75,6 +75,13 @@ const gitRevision = import.meta.env.GIT_REV || "development";
             <Icon name="github" title="GitHub" class="icon" />
           </Link>
           <Link
+            href="https://github.com/sponsors/NotAShelf"
+            class="sponsor-link"
+            title="Sponsor on GitHub"
+          >
+            <Icon name="heart" class="icon" aria-hidden="true" />
+          </Link>
+          <Link
             href="https://twitter.com/notashelf"
             aria-label="Twitter"
             external={true}
@@ -206,6 +213,12 @@ const gitRevision = import.meta.env.GIT_REV || "development";
           &:hover {
             opacity: 1;
           }
+        }
+
+        .sponsor-link:hover,
+        .sponsor-link:focus-visible {
+          color: $hover-color;
+          opacity: 1;
         }
       }
 

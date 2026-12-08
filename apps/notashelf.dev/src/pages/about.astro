@@ -179,6 +179,14 @@ const skillCategories = [
           <a href="#contact" class="social-link highlight">
             <Icon name="envelope" /> Contact
           </a>
+          <a
+            href="https://github.com/sponsors/NotAShelf"
+            class="social-link highlight"
+            target="_blank"
+            rel="noopener"
+          >
+            <Icon name="heart" aria-hidden="true" /> Sponsor
+          </a>
         </div>
       </div>
     </div>
@@ -460,10 +468,18 @@ const skillCategories = [
     padding: 0.5rem 1rem;
     font-weight: 500;
     border: 1px solid $border-light;
+    transition-property: background-color;
 
     &:hover {
       background: $button-bg-hover;
-      transform: translateY(-2px);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition-property: background-color, transform;
+
+      &:hover {
+        transform: translateY(-2px);
+      }
     }
 
     &.highlight {
