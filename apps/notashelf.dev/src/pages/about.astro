@@ -85,23 +85,23 @@ const techBadges = [
 
 const contactOptions = [
   {
-    icon: "envelope",
+    label: "Email",
     text: "raf@notashelf.dev",
     href: "mailto:raf@notashelf.dev",
   },
   {
-    icon: "discord",
+    label: "Discord",
     text: "@notashelf",
     href: "https://discord.com/users/419880181101232129",
   },
   {
-    icon: "code-branch",
-    text: "Matrix",
+    label: "Matrix",
+    text: "@raf:notashelf.dev",
     href: "https://matrix.to/#/@raf:notashelf.dev",
   },
   {
-    icon: "twitter",
-    text: "Twitter",
+    label: "Twitter",
+    text: "@NotAShelf",
     href: "https://twitter.com/NotAShelf",
   },
 ];
@@ -284,27 +284,34 @@ const skillCategories = [
         <h2>
           Let's Connect <Icon name="envelope" />
         </h2>
-        <div class="section-content">
-          <p class="contact-text">
-            Want to talk? Ask a question? Want to discuss NixOS, Hyprland, or
-            system administration? Feel free to reach out through any of the
-            following channels:
+        <div class="contact-directory">
+          <p>
+            Want to talk? Ask a question? Discuss something?{" "}
+            <em>Call me a nerd personally</em>? Awesome. Feel free to reach out
+            through any of the following channels:
           </p>
-          <div class="contact-options">
-            {contactOptions.map((option) => (
-              <a
-                href={option.href}
-                class="contact-option"
-                target={
-                  option.href.startsWith("mailto:") ? undefined : "_blank"
-                }
-                rel={option.href.startsWith("mailto:") ? undefined : "noopener"}
-              >
-                <Icon name={option.icon} />
-                <span>{option.text}</span>
-              </a>
+          <dl class="contact-options">
+            {contactOptions.map(({ label, text, href }) => (
+              <div>
+                <dt>{label}</dt>
+                <dd>
+                  <a
+                    href={href}
+                    class="contact-option"
+                    target={href.startsWith("mailto:") ? undefined : "_blank"}
+                    rel={href.startsWith("mailto:") ? undefined : "noopener"}
+                    aria-label={
+                      href.startsWith("mailto:")
+                        ? undefined
+                        : `${label}: ${text}`
+                    }
+                  >
+                    {text}
+                  </a>
+                </dd>
+              </div>
             ))}
-          </div>
+          </dl>
         </div>
       </section>
     </div>
@@ -644,40 +651,66 @@ const skillCategories = [
     }
   }
 
-  .contact-text {
-    margin-bottom: 1.5rem;
-    font-size: 1.05rem;
+  .contact-directory {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: start;
+    gap: 2rem;
+
+    p {
+      max-width: 26ch;
+      margin: 0;
+    }
   }
 
   .contact-options {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-  }
+    margin: 0;
 
-  .contact-option {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    padding: 0.8rem 1.2rem;
-    background: $button-bg;
-    border: 1px solid $border-light;
-    border-radius: 8px;
-    color: $secondary;
-    text-decoration: none;
-    transition: all 0.2s ease;
-
-    &:hover {
-      transform: translateY(-3px);
-      background: $button-bg-hover;
-      border-color: $border-medium;
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    > div {
+      display: grid;
+      grid-template-columns: 5em minmax(0, 1fr);
+      align-items: baseline;
+      gap: 0.75rem;
+      border-top: 1px solid $border-medium;
+      font-size: 0.9rem;
     }
 
-    svg {
-      width: 18px;
-      height: 18px;
+    dt {
       color: $text-subtle;
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+
+  .contact-options :global(.contact-option),
+  .contact-options :global(.contact-option a) {
+    color: $secondary;
+    font-family: $font-family-pre;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-decoration-color: $text-subtle;
+    text-underline-offset: 0.2em;
+
+    &:hover,
+    &:focus-visible {
+      color: $hover-color;
+      text-decoration-color: currentColor;
+    }
+  }
+
+  .contact-options :global(.contact-option:not(.email-obfuscation-revealed)),
+  .contact-options :global(.contact-option a) {
+    display: block;
+    min-height: 44px;
+    padding-block: 0.65rem;
+  }
+
+  @media (max-width: 600px) {
+    .contact-directory {
+      grid-template-columns: 1fr;
+      gap: 1rem;
     }
   }
 
@@ -716,15 +749,6 @@ const skillCategories = [
   @media (max-width: 480px) {
     .skills-container {
       grid-template-columns: 1fr;
-    }
-
-    .contact-options {
-      flex-direction: column;
-    }
-
-    .contact-option {
-      width: 100%;
-      justify-content: center;
     }
 
     .social-link {
