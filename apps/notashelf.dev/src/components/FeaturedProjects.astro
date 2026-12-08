@@ -44,53 +44,30 @@ if (mode === "featured") {
   // The client will pick 5 random ones from this larger pool
   displayProjects = activeProjects.sort((a, b) => a.id.localeCompare(b.id));
 }
-
-// Split projects for the recent mode layout
-const topRowProjects = displayProjects.slice(0, 3);
-const bottomRowProjects = displayProjects.slice(3);
 ---
 
 <section
   id="projects-display"
   class="projects-display fade-in"
-  data-shuffle-mode={mode}
   data-shuffle-count={shuffleCount}
 >
   <h2 class="section-title">{title}</h2>
 
-  {mode === "recent" ? (
-    <div class="recent-projects-container pre-shuffle-hide-grid">
-      <div class="top-row">
-        {topRowProjects.map((project) => (
-          <ProjectCard
-            project={project}
-            data-project-id={project.id}
-            class="pre-shuffle-hide"
-          />
-        ))}
-      </div>
-
-      <div class="bottom-row">
-        {bottomRowProjects.map((project) => (
-          <ProjectCard
-            project={project}
-            data-project-id={project.id}
-            class="pre-shuffle-hide"
-          />
-        ))}
-      </div>
-    </div>
-  ) : (
-    <div class="projects-grid pre-shuffle-hide-grid">
-      {displayProjects.map((project) => (
-        <ProjectCard
-          project={project}
-          data-project-id={project.id}
-          class="pre-shuffle-hide"
-        />
-      ))}
-    </div>
-  )}
+  <div
+    class:list={[
+      "projects-grid",
+      "pre-shuffle-hide-grid",
+      { "recent-projects": mode === "recent" },
+    ]}
+  >
+    {displayProjects.map((project) => (
+      <ProjectCard
+        project={project}
+        data-project-id={project.id}
+        class="pre-shuffle-hide"
+      />
+    ))}
+  </div>
 
   <div class="see-all">
     <a href="/projects" class="see-all-link">
@@ -102,19 +79,7 @@ const bottomRowProjects = displayProjects.slice(3);
 <script>
   import { projectShuffle } from "../scripts/utils/project-shuffle";
 
-  async function initializeProjectShuffle() {
-    try {
-      await projectShuffle.setupClientSideShuffling();
-      // Remove .pre-shuffle-hide-grid from grid container after shuffle
-      document.querySelectorAll(".pre-shuffle-hide-grid").forEach((grid) => {
-        grid.classList.remove("pre-shuffle-hide-grid");
-      });
-    } catch (error) {
-      console.warn("Failed to initialize project shuffle:", error);
-    }
-  }
-
-  initializeProjectShuffle();
+  projectShuffle.setupClientSideShuffling();
 </script>
 
 <style lang="scss">
@@ -152,70 +117,31 @@ const bottomRowProjects = displayProjects.slice(3);
     }
   }
 
-  .recent-projects-container {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-    margin-bottom: 1.5rem;
-
-    .top-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.25rem;
-    }
-
-    .bottom-row {
-      display: flex;
-      justify-content: center;
-      gap: 1.25rem;
-
-      .project-card {
-        flex-basis: calc(33.333% - 0.85rem);
-        max-width: calc(33.333% - 0.85rem);
-      }
-    }
-
-    @media (max-width: 1024px) {
-      .top-row {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .bottom-row {
-        flex-wrap: wrap;
-
-        .project-card {
-          flex-basis: calc(50% - 0.625rem);
-          max-width: calc(50% - 0.625rem);
-        }
-      }
-    }
-
-    @media (max-width: 640px) {
-      .top-row {
-        grid-template-columns: 1fr;
-      }
-
-      .bottom-row {
-        .project-card {
-          flex-basis: 100%;
-          max-width: 100%;
-        }
-      }
-    }
-  }
-
   .projects-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1.25rem;
     margin-bottom: 1.5rem;
 
     @media (max-width: 1024px) {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     @media (max-width: 640px) {
       grid-template-columns: 1fr;
+    }
+  }
+
+  @media (width > 1024px) {
+    .recent-projects {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+
+      > :global(.project-card) {
+        flex: 0 0 calc((100% - 2.5rem) / 3);
+        min-width: 0;
+      }
     }
   }
 
@@ -271,15 +197,6 @@ const bottomRowProjects = displayProjects.slice(3);
   @media (max-width: 768px) {
     .projects-grid {
       gap: 1rem;
-    }
-
-    .recent-projects-container {
-      gap: 1rem;
-
-      .top-row,
-      .bottom-row {
-        gap: 1rem;
-      }
     }
   }
 </style>

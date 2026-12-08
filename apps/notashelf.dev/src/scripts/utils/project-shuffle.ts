@@ -3,12 +3,6 @@
  * Handles random project selection and DOM manipulation
  */
 
-interface ShuffleConfig {
-  targetCount: number;
-  mode: "featured" | "recent";
-  root: Element;
-}
-
 export class ProjectShuffle {
   private isInitialized = false;
 
@@ -33,131 +27,20 @@ export class ProjectShuffle {
     return shuffled.slice(0, count);
   }
 
-  /**
-   * Get random indices for a given total and sample count
-   */
-  private getRandomIndices(totalCount: number, sampleCount: number): number[] {
-    const indices = Array.from({ length: totalCount }, (_, i) => i);
-    return this.randomSample(indices, sampleCount);
-  }
+  private shuffleProjects(): void {
+    const root = document.querySelector<HTMLElement>("[data-shuffle-count]");
+    if (!root) return;
 
-  private getShuffleConfig(): ShuffleConfig | null {
-    const root = document.querySelector<HTMLElement>("[data-shuffle-mode]");
-    if (!root) return null;
+    const grid = root.querySelector(".projects-grid");
+    const count = Number(root.dataset.shuffleCount);
+    if (!grid || !count) return;
 
-    const mode = root.dataset.shuffleMode;
-    const targetCount = Number(root.dataset.shuffleCount);
-    if ((mode !== "featured" && mode !== "recent") || !targetCount) return null;
-
-    return { mode, targetCount, root };
-  }
-
-  /**
-   * Shuffle projects in featured layout (.projects-grid)
-   */
-  private shuffleFeaturedProjects(
-    projectsGrid: Element,
-    targetCount: number,
-  ): void {
-    const projectCards = Array.from(projectsGrid.children);
-    if (projectCards.length <= targetCount) return;
-
-    const selectedIndices = this.getRandomIndices(
-      projectCards.length,
-      targetCount,
-    );
-
-    const selectedCards = selectedIndices
-      .map((index) => projectCards[index])
-      .filter(Boolean) as Element[];
-
-    // Clear the grid
-    while (projectsGrid.firstChild) {
-      projectsGrid.removeChild(projectsGrid.firstChild);
-    }
-
-    // Add selected cards back and remove .pre-shuffle-hide
-    selectedCards.forEach((card) => {
+    const selected = this.randomSample(Array.from(grid.children), count);
+    for (const card of selected) {
       card.classList.remove("pre-shuffle-hide");
-      projectsGrid.appendChild(card);
-    });
-
-    // Remove grid hide class after shuffle is complete
-    (projectsGrid as HTMLElement).classList.remove("pre-shuffle-hide-grid");
-  }
-
-  /**
-   * Shuffle projects in recent layout (.recent-projects-container)
-   */
-  private shuffleRecentProjects(
-    recentContainer: Element,
-    targetCount: number,
-  ): void {
-    const topRow = recentContainer.querySelector(".top-row");
-    const bottomRow = recentContainer.querySelector(".bottom-row");
-
-    if (!topRow || !bottomRow) return;
-
-    // Collect all project cards from both rows
-    const allCards = [
-      ...Array.from(topRow.children),
-      ...Array.from(bottomRow.children),
-    ];
-
-    if (allCards.length <= targetCount) return;
-
-    const selectedIndices = this.getRandomIndices(allCards.length, targetCount);
-
-    const selectedCards = selectedIndices
-      .map((index) => allCards[index])
-      .filter(Boolean) as Element[];
-
-    // Clear both rows
-    while (topRow.firstChild) {
-      topRow.removeChild(topRow.firstChild);
     }
-    while (bottomRow.firstChild) {
-      bottomRow.removeChild(bottomRow.firstChild);
-    }
-
-    // Redistribute: first 3 cards to top row, remaining to bottom row
-    selectedCards.slice(0, 3).forEach((card) => {
-      card.classList.remove("pre-shuffle-hide");
-      topRow.appendChild(card);
-    });
-    selectedCards.slice(3).forEach((card) => {
-      card.classList.remove("pre-shuffle-hide");
-      bottomRow.appendChild(card);
-    });
-
-    // Remove grid hide class after shuffle is complete
-    (recentContainer as HTMLElement).classList.remove("pre-shuffle-hide-grid");
-  }
-
-  /**
-   * Shuffle projects in any layout
-   */
-  public shuffleProjects(): void {
-    const config = this.getShuffleConfig();
-    if (!config) {
-      return;
-    }
-
-    // Handle featured projects (homepage)
-    const projectsGrid = config.root.querySelector(".projects-grid");
-    if (projectsGrid && config.mode === "featured") {
-      this.shuffleFeaturedProjects(projectsGrid, config.targetCount);
-      return;
-    }
-
-    // Handle recent projects (about page)
-    const recentContainer = config.root.querySelector(
-      ".recent-projects-container",
-    );
-    if (recentContainer && config.mode === "recent") {
-      this.shuffleRecentProjects(recentContainer, config.targetCount);
-      return;
-    }
+    grid.replaceChildren(...selected);
+    grid.classList.remove("pre-shuffle-hide-grid");
   }
 
   /**
