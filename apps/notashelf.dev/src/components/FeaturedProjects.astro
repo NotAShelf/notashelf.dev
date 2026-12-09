@@ -71,7 +71,14 @@ if (mode === "featured") {
 
   <div class="see-all">
     <a href="/projects" class="see-all-link">
-      View all projects <Icon name="arrow-right" class="arrow-icon" />
+      View all projects{" "}
+      <Icon
+        is:inline
+        name="arrow-right"
+        class="arrow-icon"
+        fill="currentColor"
+        aria-hidden="true"
+      />
     </a>
   </div>
 </section>
@@ -185,9 +192,11 @@ if (mode === "featured") {
   }
 
   :global(.arrow-icon) {
+    flex-shrink: 0;
     font-size: 1.1em;
     width: 0.9em;
     height: 0.9em;
+    fill: currentColor;
   }
 
   :global(.arrow-icon:hover) {

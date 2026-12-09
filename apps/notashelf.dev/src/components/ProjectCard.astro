@@ -15,6 +15,21 @@ const formatDate = (date?: Date) => {
   if (!date) return "Date Unknown";
   return date.toLocaleDateString("en-US", { year: "numeric", month: "short" });
 };
+
+const forges = [
+  { match: (host: string) => host === "github.com", icon: "github", name: "GitHub" },
+  { match: (host: string) => host.includes("gitlab"), icon: "gitlab", name: "GitLab" },
+  { match: (host: string) => host === "codeberg.org", icon: "codeberg", name: "Codeberg" },
+  { match: (host: string) => host.includes("forgejo"), icon: "forgejo", name: "Forgejo" },
+  { match: (host: string) => host.includes("gitea"), icon: "gitea", name: "Gitea" },
+  { match: (host: string) => host.endsWith("sr.ht"), icon: "sourcehut", name: "SourceHut" },
+  { match: (host: string) => host === "bitbucket.org", icon: "bitbucket", name: "Bitbucket" },
+];
+
+const sourceHost = new URL(project.data.sourceUrl).hostname.replace(/^www\./, "");
+const forge = forges.find(({ match }) => match(sourceHost));
+const sourceIcon = forge?.icon ?? "code-branch";
+const sourceName = forge?.name ?? sourceHost;
 ---
 
 <div class={`project-card ${!project.data.active ? "inactive" : ""}`} {...rest}>
@@ -38,11 +53,11 @@ const formatDate = (date?: Date) => {
       </span>
     </div>
 
-    {project.data.description && (
-      <div class="description-container">
+    <div class="description-container">
+      {project.data.description && (
         <p class="project-description">{project.data.description}</p>
-      </div>
-    )}
+      )}
+    </div>
 
     <div class="project-tags">
       {project.data.tags.slice(0, maxTagsToShow).map((tag) => (
@@ -55,15 +70,38 @@ const formatDate = (date?: Date) => {
       )}
     </div>
 
-    <a
-      href={project.data.sourceUrl}
-      class="view-project"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      View Project{" "}
-      <Icon name="arrow-right" class="arrow-icon" title="Arrow Right" />
-    </a>
+    <div class="project-footer">
+      <a
+        href={project.data.sourceUrl}
+        class="view-project"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        View Project{" "}
+        <Icon
+          is:inline
+          name="arrow-right"
+          class="arrow-icon"
+          fill="currentColor"
+          aria-hidden="true"
+        />
+      </a>
+      <a
+        href={project.data.sourceUrl}
+        class="project-source"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${project.data.title} on ${sourceName}`}
+        title={sourceName}
+      >
+        <Icon
+          is:inline
+          name={sourceIcon}
+          fill="currentColor"
+          aria-hidden="true"
+        />
+      </a>
+    </div>
   </div>
 </div>
 
@@ -95,9 +133,12 @@ const formatDate = (date?: Date) => {
   }
 
   .project-title {
+    margin: 0 0 0.35rem;
     font-size: 1.1rem;
-    margin-bottom: 0.5rem;
     line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 
     a {
       @include interactive-link;
@@ -111,7 +152,7 @@ const formatDate = (date?: Date) => {
   .project-meta {
     display: flex;
     align-items: center;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.9rem;
     font-size: 0.8rem;
     gap: 0.75rem;
   }
@@ -135,13 +176,12 @@ const formatDate = (date?: Date) => {
   }
 
   .description-container {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
+    height: calc(0.9rem * 1.5 * 3);
+    margin-bottom: 1.25rem;
   }
 
   .project-description {
-    margin-bottom: 0.75rem;
+    margin: 0;
     font-size: 0.9rem;
     color: $text-project-desc;
     line-height: 1.5;
@@ -154,25 +194,63 @@ const formatDate = (date?: Date) => {
 
   .project-tags {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 0.5rem;
-    margin-bottom: 0.75rem;
+    min-height: 1.5rem;
+    margin-top: auto;
+    margin-bottom: 1rem;
+    overflow: hidden;
   }
 
   .project-tag {
     @include pill-tag;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     background-color: $tag-bg;
     color: $text-tag;
 
     &.more {
-      background-color: $tag-bg-hover;
-      font-size: 0.65rem;
+      flex-shrink: 0;
+      color: $text-subtle;
+    }
+  }
+
+  .project-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .project-source {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-right: -0.35rem;
+    color: $text-subtle;
+    border-radius: $radius-md;
+    @include smooth-transition(color);
+
+    &:hover,
+    &:focus-visible {
+      color: $secondary;
+    }
+
+    :global(svg) {
+      width: 1rem;
+      height: 1rem;
+      fill: currentColor;
     }
   }
 
   .view-project {
     @include interactive-link;
-    margin-top: auto;
+    flex-shrink: 0;
     font-weight: 600;
     font-size: 0.85rem;
     align-self: flex-start;
@@ -194,9 +272,11 @@ const formatDate = (date?: Date) => {
   }
 
   :global(.arrow-icon) {
+    flex-shrink: 0;
     font-size: 1.1em;
     width: 0.9em;
     height: 0.9em;
+    fill: currentColor;
   }
 
   :global(.arrow-icon:hover) {
