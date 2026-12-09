@@ -169,35 +169,35 @@
       title="Toggle view mode"
       aria-label="Toggle between paginated and all posts view"
     >
-    {#if isViewingAll}
-      <svg
-        class="icon"
-        viewBox="0 0 640 640"
-        fill="currentColor"
-        aria-hidden="true"
-        width="1em"
-        height="1em"
-      >
-        <path
-          d="M104 112C90.7 112 80 122.7 80 136L80 184C80 197.3 90.7 208 104 208L152 208C165.3 208 176 197.3 176 184L176 136C176 122.7 165.3 112 152 112L104 112zM256 128C238.3 128 224 142.3 224 160C224 177.7 238.3 192 256 192L544 192C561.7 192 576 177.7 576 160C576 142.3 561.7 128 544 128L256 128zM256 288C238.3 288 224 302.3 224 320C224 337.7 238.3 352 256 352L544 352C561.7 352 576 337.7 576 320C576 302.3 561.7 288 544 288L256 288zM256 448C238.3 448 224 462.3 224 480C224 497.7 238.3 512 256 512L544 512C561.7 512 576 497.7 576 480C576 462.3 561.7 448 544 448L256 448zM80 296L80 344C80 357.3 90.7 368 104 368L152 368C165.3 368 176 357.3 176 344L176 296C176 282.7 165.3 272 152 272L104 272C90.7 272 80 282.7 80 296zM104 432C90.7 432 80 442.7 80 456L80 504C80 517.3 90.7 528 104 528L152 528C165.3 528 176 517.3 176 504L176 456C176 442.7 165.3 432 152 432L104 432z"
-        />
-      </svg>
-      Paginate
-    {:else}
-      <svg
-        class="icon"
-        viewBox="0 0 640 640"
-        fill="currentColor"
-        aria-hidden="true"
-        width="1em"
-        height="1em"
-      >
-        <path
-          d="M296.5 69.2C311.4 62.3 328.6 62.3 343.5 69.2L562.1 170.2C570.6 174.1 576 182.6 576 192C576 201.4 570.6 209.9 562.1 213.8L343.5 314.8C328.6 321.7 311.4 321.7 296.5 314.8L77.9 213.8C69.4 209.8 64 201.3 64 192C64 182.7 69.4 174.1 77.9 170.2L296.5 69.2zM112.1 282.4L276.4 358.3C304.1 371.1 336 371.1 363.7 358.3L528 282.4L562.1 298.2C570.6 302.1 576 310.6 576 320C576 329.4 570.6 337.9 562.1 341.8L343.5 442.8C328.6 449.7 311.4 449.7 296.5 442.8L77.9 341.8C69.4 337.8 64 329.3 64 320C64 310.7 69.4 302.1 77.9 298.2L112 282.4zM77.9 426.2L112 410.4L276.3 486.3C304 499.1 335.9 499.1 363.6 486.3L527.9 410.4L562 426.2C570.5 430.1 575.9 438.6 575.9 448C575.9 457.4 570.5 465.9 562 469.8L343.4 570.8C328.5 577.7 311.3 577.7 296.4 570.8L77.9 469.8C69.4 465.8 64 457.3 64 448C64 438.7 69.4 430.1 77.9 426.2z"
-        />
-      </svg>
-      View All
-    {/if}
+      {#if isViewingAll}
+        <svg
+          class="icon"
+          viewBox="0 0 640 640"
+          fill="currentColor"
+          aria-hidden="true"
+          width="1em"
+          height="1em"
+        >
+          <path
+            d="M104 112C90.7 112 80 122.7 80 136L80 184C80 197.3 90.7 208 104 208L152 208C165.3 208 176 197.3 176 184L176 136C176 122.7 165.3 112 152 112L104 112zM256 128C238.3 128 224 142.3 224 160C224 177.7 238.3 192 256 192L544 192C561.7 192 576 177.7 576 160C576 142.3 561.7 128 544 128L256 128zM256 288C238.3 288 224 302.3 224 320C224 337.7 238.3 352 256 352L544 352C561.7 352 576 337.7 576 320C576 302.3 561.7 288 544 288L256 288zM256 448C238.3 448 224 462.3 224 480C224 497.7 238.3 512 256 512L544 512C561.7 512 576 497.7 576 480C576 462.3 561.7 448 544 448L256 448zM80 296L80 344C80 357.3 90.7 368 104 368L152 368C165.3 368 176 357.3 176 344L176 296C176 282.7 165.3 272 152 272L104 272C90.7 272 80 282.7 80 296zM104 432C90.7 432 80 442.7 80 456L80 504C80 517.3 90.7 528 104 528L152 528C165.3 528 176 517.3 176 504L176 456C176 442.7 165.3 432 152 432L104 432z"
+          />
+        </svg>
+        Paginate
+      {:else}
+        <svg
+          class="icon"
+          viewBox="0 0 640 640"
+          fill="currentColor"
+          aria-hidden="true"
+          width="1em"
+          height="1em"
+        >
+          <path
+            d="M296.5 69.2C311.4 62.3 328.6 62.3 343.5 69.2L562.1 170.2C570.6 174.1 576 182.6 576 192C576 201.4 570.6 209.9 562.1 213.8L343.5 314.8C328.6 321.7 311.4 321.7 296.5 314.8L77.9 213.8C69.4 209.8 64 201.3 64 192C64 182.7 69.4 174.1 77.9 170.2L296.5 69.2zM112.1 282.4L276.4 358.3C304.1 371.1 336 371.1 363.7 358.3L528 282.4L562.1 298.2C570.6 302.1 576 310.6 576 320C576 329.4 570.6 337.9 562.1 341.8L343.5 442.8C328.6 449.7 311.4 449.7 296.5 442.8L77.9 341.8C69.4 337.8 64 329.3 64 320C64 310.7 69.4 302.1 77.9 298.2L112 282.4zM77.9 426.2L112 410.4L276.3 486.3C304 499.1 335.9 499.1 363.6 486.3L527.9 410.4L562 426.2C570.5 430.1 575.9 438.6 575.9 448C575.9 457.4 570.5 465.9 562 469.8L343.4 570.8C328.5 577.7 311.3 577.7 296.4 570.8L77.9 469.8C69.4 465.8 64 457.3 64 448C64 438.7 69.4 430.1 77.9 426.2z"
+          />
+        </svg>
+        View All
+      {/if}
     </button>
   </div>
 </div>
@@ -258,7 +258,9 @@
         class="tag-filter"
         class:active={!activeTag && !isRecentlyUpdated}
         on:click={() => handleTagSelect("")}
-      >All</button>
+      >
+        All
+      </button>
       <button
         type="button"
         class="tag-filter"
@@ -266,14 +268,18 @@
         on:click={handleRecentlyUpdated}
         title="Show recently updated posts"
         aria-label="Filter posts updated in the last 30 days"
-      >Recently Updated</button>
+      >
+        Recently Updated
+      </button>
       {#each allTags as tag (tag)}
         <button
           type="button"
           class="tag-filter"
           class:active={activeTag === tag}
           on:click={() => handleTagSelect(tag)}
-        >{tag}</button>
+        >
+          {tag}
+        </button>
       {/each}
     </div>
   </div>
@@ -292,9 +298,9 @@
       />
     </svg>
     <p>No posts found matching your criteria</p>
-    <button type="button" class="reset-filters" on:click={resetFilters}
-      >Reset filters</button
-    >
+    <button type="button" class="reset-filters" on:click={resetFilters}>
+      Reset filters
+    </button>
   </div>
 {:else}
   <ul class="post-list">
@@ -311,7 +317,9 @@
               </div>
             {/if}
             <div class="card-dates">
-              <time datetime={post.date}>Published {formatDate(post.date)}</time>
+              <time datetime={post.date}
+                >Published {formatDate(post.date)}</time
+              >
               {#if post.hasSignificantUpdate && post.updated}
                 <time datetime={post.updated} class="updated"
                   >Updated {formatDate(post.updated)}</time
@@ -365,16 +373,18 @@
         class:active={clampedPage === page}
         aria-current={clampedPage === page ? "page" : undefined}
         on:click={() => goToPage(page)}
-      >{page}</button>
+      >
+        {page}
+      </button>
     {/each}
 
     {#if endPage < dynTotalPages}
       {#if endPage < dynTotalPages - 1}
         <span class="pagination-ellipsis">...</span>
       {/if}
-      <button class="pagination-link" on:click={() => goToPage(dynTotalPages)}
-        >{dynTotalPages}</button
-      >
+      <button class="pagination-link" on:click={() => goToPage(dynTotalPages)}>
+        {dynTotalPages}
+      </button>
     {/if}
 
     <button

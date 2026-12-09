@@ -17,16 +17,47 @@ const formatDate = (date?: Date) => {
 };
 
 const forges = [
-  { match: (host: string) => host === "github.com", icon: "github", name: "GitHub" },
-  { match: (host: string) => host.includes("gitlab"), icon: "gitlab", name: "GitLab" },
-  { match: (host: string) => host === "codeberg.org", icon: "codeberg", name: "Codeberg" },
-  { match: (host: string) => host.includes("forgejo"), icon: "forgejo", name: "Forgejo" },
-  { match: (host: string) => host.includes("gitea"), icon: "gitea", name: "Gitea" },
-  { match: (host: string) => host.endsWith("sr.ht"), icon: "sourcehut", name: "SourceHut" },
-  { match: (host: string) => host === "bitbucket.org", icon: "bitbucket", name: "Bitbucket" },
+  {
+    match: (host: string) => host === "github.com",
+    icon: "github",
+    name: "GitHub",
+  },
+  {
+    match: (host: string) => host.includes("gitlab"),
+    icon: "gitlab",
+    name: "GitLab",
+  },
+  {
+    match: (host: string) => host === "codeberg.org",
+    icon: "codeberg",
+    name: "Codeberg",
+  },
+  {
+    match: (host: string) => host.includes("forgejo"),
+    icon: "forgejo",
+    name: "Forgejo",
+  },
+  {
+    match: (host: string) => host.includes("gitea"),
+    icon: "gitea",
+    name: "Gitea",
+  },
+  {
+    match: (host: string) => host.endsWith("sr.ht"),
+    icon: "sourcehut",
+    name: "SourceHut",
+  },
+  {
+    match: (host: string) => host === "bitbucket.org",
+    icon: "bitbucket",
+    name: "Bitbucket",
+  },
 ];
 
-const sourceHost = new URL(project.data.sourceUrl).hostname.replace(/^www\./, "");
+const sourceHost = new URL(project.data.sourceUrl).hostname.replace(
+  /^www\./,
+  "",
+);
 const forge = forges.find(({ match }) => match(sourceHost));
 const sourceIcon = forge?.icon ?? "code-branch";
 const sourceName = forge?.name ?? sourceHost;
@@ -60,9 +91,9 @@ const sourceName = forge?.name ?? sourceHost;
     </div>
 
     <div class="project-tags">
-      {project.data.tags.slice(0, maxTagsToShow).map((tag) => (
-        <span class="project-tag">{tag}</span>
-      ))}
+      {project.data.tags
+        .slice(0, maxTagsToShow)
+        .map((tag) => <span class="project-tag">{tag}</span>)}
       {project.data.tags.length > maxTagsToShow && (
         <span class="project-tag more">
           +{project.data.tags.length - maxTagsToShow}

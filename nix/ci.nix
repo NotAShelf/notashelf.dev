@@ -2,14 +2,12 @@
   writeShellApplication,
   nodejs,
   pnpm,
-  eslint,
 }:
 writeShellApplication {
   name = "ci";
   runtimeInputs = [
     nodejs
     pnpm
-    eslint
   ];
   text = ''
     set -euo pipefail
@@ -30,7 +28,7 @@ writeShellApplication {
 
     # Formatting checks
     echo "Running format checks..."
-    pnpm run fmt --check || error_exit "Code formatting check failed."
+    pnpm run fmt:check || error_exit "Code formatting check failed."
 
     # Linting and type checking
     echo "Running lints..."

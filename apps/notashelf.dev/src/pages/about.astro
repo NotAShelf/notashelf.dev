@@ -139,9 +139,7 @@ const skillCategories = [
   <section class="about-container">
     <div class="about-header fade-in">
       <div class="about-intro">
-        <h1 id="about-heading" class="reveal-text">
-          Hey, I'm raf
-        </h1>
+        <h1 id="about-heading" class="reveal-text">Hey, I'm raf</h1>
         <p class="lead">
           Sailor, political scientist, academic, FOSS contributor, and digital
           artist. I'm passionate about operating systems, open-source software,
@@ -189,10 +187,8 @@ const skillCategories = [
     </div>
 
     <div class="content-grid">
-      <section class="about-section fade-in" style="--delay: 0.1s">
-        <h2>
-          Background <Icon name="user" />
-        </h2>
+      <section class="about-section fade-in" style="--delay: 0.1s;">
+        <h2>Background <Icon name="user" /></h2>
         <div class="section-content">
           <p>
             I've been programming since 2018, entering the world of Linux,
@@ -213,17 +209,17 @@ const skillCategories = [
         </div>
       </section>
 
-      <section class="about-section fade-in" style="--delay: 0.2s">
-        <h2>
-          Tech Stack <Icon name="layer-group" />
-        </h2>
+      <section class="about-section fade-in" style="--delay: 0.2s;">
+        <h2>Tech Stack <Icon name="layer-group" /></h2>
         <div class="section-content">
           <div class="skills-container">
             {skillCategories.map((category) => (
               <div class="skill-category">
                 <h3>{category.title}</h3>
                 <ul class="skill-list">
-                  {category.skills.map((skill) => <li>{skill}</li>)}
+                  {category.skills.map((skill) => (
+                    <li>{skill}</li>
+                  ))}
                 </ul>
               </div>
             ))}
@@ -231,10 +227,8 @@ const skillCategories = [
         </div>
       </section>
 
-      <section class="about-section fade-in" style="--delay: 0.25s">
-        <h2>
-          Affiliations <Icon name="user-group" />
-        </h2>
+      <section class="about-section fade-in" style="--delay: 0.25s;">
+        <h2>Affiliations <Icon name="user-group" /></h2>
         <div class="section-content">
           <p>
             I'm actively involved with several open-source communities and
@@ -271,14 +265,16 @@ const skillCategories = [
         </div>
       </section>
 
-      <section class="about-section fade-in" style="--delay: 0.3s">
+      <section class="about-section fade-in" style="--delay: 0.3s;">
         <FeaturedProjects mode="recent" title="Recently Updated Projects" />
       </section>
 
-      <section id="contact" class="about-section fade-in" style="--delay: 0.5s">
-        <h2>
-          Let's Connect <Icon name="envelope" />
-        </h2>
+      <section
+        id="contact"
+        class="about-section fade-in"
+        style="--delay: 0.5s;"
+      >
+        <h2>Let's Connect <Icon name="envelope" /></h2>
         <div class="contact-directory">
           <p>
             Want to talk? Ask a question? Discuss something?{" "}

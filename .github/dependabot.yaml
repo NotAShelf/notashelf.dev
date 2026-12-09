@@ -18,13 +18,7 @@ updates:
           - "svelte-*"
       lint:
         patterns:
-          - "eslint"
-          - "eslint-plugin-*"
-          - "@eslint/*"
-          - "typescript-eslint"
-          - "@typescript-eslint/*"
-          - "prettier"
-          - "prettier-plugin-*"
+          - "@biomejs/*"
       types:
         patterns:
           - "typescript"

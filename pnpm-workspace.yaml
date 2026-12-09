@@ -48,5 +48,4 @@ overrides:
 
 peerDependencyRules:
   allowedVersions:
-    eslint: "10"
     typescript: "6"

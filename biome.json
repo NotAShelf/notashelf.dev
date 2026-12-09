@@ -1,0 +1,55 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": [
+      "**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,astro,svelte,css,scss,html}"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2
+  },
+  "html": {
+    "experimentalFullSupportEnabled": true,
+    "formatter": {
+      "enabled": true,
+      "indentScriptAndStyle": true,
+      "selfCloseVoidElements": "always"
+    }
+  },
+  "linter": {
+    "rules": {
+      "correctness": {
+        "noUnknownPseudoClass": {
+          "level": "error",
+          "options": { "ignore": ["global"] }
+        }
+      },
+      "suspicious": {
+        "noExplicitAny": "off",
+        "useIterableCallbackReturn": "warn"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["**/*.{astro,svelte}"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noRedundantRoles": "warn",
+            "useAnchorContent": "warn",
+            "useAriaPropsSupportedByRole": "warn",
+            "useButtonType": "warn",
+            "useSemanticElements": "warn"
+          }
+        }
+      }
+    }
+  ]
+}

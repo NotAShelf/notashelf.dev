@@ -55,5 +55,6 @@
     class={`${itemClass} level-${heading.level}`}
     class:active={activeId === heading.id}
     on:click={(e) => handleClick(e, heading.id)}
-  >{heading.text}</a>
+    >{heading.text}</a
+  >
 {/each}
