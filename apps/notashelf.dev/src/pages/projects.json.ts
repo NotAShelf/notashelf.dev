@@ -1,6 +1,6 @@
 import { getCollection } from "astro:content";
 import type { APIRoute } from "astro";
-import type { ProjectEntry } from "@lib/types";
+import type { ProjectEntry } from "../lib/types";
 
 export const GET: APIRoute = async () => {
   const allProjects = await getCollection("projects");
@@ -10,7 +10,6 @@ export const GET: APIRoute = async () => {
     .map((entry: ProjectEntry) => ({
       ...entry.data,
       id: entry.id,
-      slug: entry.slug,
       body: entry.body,
       link: entry.data.sourceUrl,
     }))

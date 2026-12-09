@@ -16,7 +16,11 @@ async function transform(
   if (typeof hook !== "function") {
     throw new Error("Expected a transform hook");
   }
-  return hook.call({ info() {} } as never, source, id);
+  return hook.call({ info() {} } as never, source, id, {
+    moduleType: "js",
+    rawId: id,
+    attributes: {},
+  });
 }
 
 describe("copyright year replacement", () => {

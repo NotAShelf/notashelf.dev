@@ -112,14 +112,7 @@ export default defineConfig({
       },
 
       cssnano: {
-        preset: [
-          "default",
-          {
-            discardComments: { removeAll: true },
-            reduceIdents: false,
-            zindex: false,
-          },
-        ],
+        options: { discardComments: { removeAll: true } },
       },
     }),
   ],

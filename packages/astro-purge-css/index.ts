@@ -201,21 +201,15 @@ function purgeCSSIntegration(
 
         const plugins: AcceptedPlugin[] = [...(postcssConfig?.plugins ?? [])];
         if (cssnanoOptions !== false) {
-          const config =
-            typeof cssnanoOptions === "object" ? cssnanoOptions : {};
           plugins.push(
-            cssnano({
-              ...config,
-              preset: config.preset ?? [
-                "default",
-                {
-                  discardComments: { removeAll: true },
-                  discardOverridden: false,
-                  reduceIdents: false,
-                  zindex: false,
-                },
-              ],
-            }),
+            cssnano(
+              typeof cssnanoOptions === "object"
+                ? cssnanoOptions
+                : {
+                    disable: ["discardOverridden"],
+                    options: { discardComments: { removeAll: true } },
+                  },
+            ),
           );
         }
         const processor = plugins.length > 0 ? postcss(plugins) : undefined;

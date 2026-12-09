@@ -39,10 +39,15 @@ describe("PageUtils", () => {
     expect(observer.observe).toHaveBeenCalledWith(hidden);
     if (!onIntersect) throw new Error("Missing intersection callback");
     onIntersect(
-      [
-        { target: visible, isIntersecting: true },
-        { target: hidden, isIntersecting: false },
-      ] as IntersectionObserverEntry[],
+      [visible, hidden].map((target) => ({
+        target,
+        isIntersecting: target === visible,
+        intersectionRatio: target === visible ? 1 : 0,
+        boundingClientRect: target.getBoundingClientRect(),
+        intersectionRect: new DOMRect(),
+        rootBounds: null,
+        time: 0,
+      })),
       observer as unknown as IntersectionObserver,
     );
     expect(visible.classList.contains("visible")).toBe(true);

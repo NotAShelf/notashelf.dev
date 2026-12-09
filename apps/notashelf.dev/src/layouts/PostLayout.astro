@@ -3,6 +3,7 @@ import PostToc from "@components/PostToc.svelte";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import { isSignificantUpdate } from "@lib/postUtils";
 import { Icon } from "astro-icon/components";
+import { decode } from "he";
 
 export interface Props {
   frontmatter: {
@@ -46,9 +47,6 @@ const hasSignificantUpdate =
 const content = await Astro.slots.render("default");
 const wordCount = content.split(/\s+/g).length;
 const readingTime = Math.max(1, Math.ceil(wordCount / 200)); // 200 words per minute
-
-import he from "he";
-const { decode } = he;
 
 // Extract headings with their IDs
 const headingRegex = /<h([2-3])[^>]*id="([^"]*)"[^>]*>(.*?)<\/h\1>/g;

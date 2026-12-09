@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { unified, type MarkdownProcessor } from "@astrojs/markdown-remark";
 import { mergeConfig, validateConfig } from "astro/config";
 import type { AstroConfig, AstroIntegration } from "astro";
-import mathjax, { type AstroMathJaxOptions } from "../../index.ts";
+import mathjax, { type AstroMathJaxOptions } from "../../index";
 
 type ConfigSetup = Parameters<
   NonNullable<AstroIntegration["hooks"]["astro:config:setup"]>
@@ -158,14 +158,7 @@ describe("astro-mathjax integration", () => {
   it("rejects legacy plugins added to the non-Unified pipeline by an earlier hook", async () => {
     const config = mergeConfig(await markdownConfig(), {
       markdown: {
-        rehypePlugins: [
-          () => (tree) => {
-            tree.children.unshift({
-              type: "text",
-              value: "From legacy rehype",
-            });
-          },
-        ],
+        rehypePlugins: [() => undefined],
       },
     });
 

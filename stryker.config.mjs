@@ -12,7 +12,7 @@ const config = {
   ],
   tempDirName: ".stryker-tmp",
   tsconfigFile: "tsconfig.json",
-  checker: ["typescript"],
+  checkers: ["typescript"],
   typescriptChecker: {
     prioritizePerformanceOverAccuracy: true,
   },

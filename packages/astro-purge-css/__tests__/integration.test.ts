@@ -35,19 +35,20 @@ async function createOutput(files: Record<string, string>) {
     ),
   );
 
-  const logger: BuildContext["logger"] = {
-    label: "astro-purge-css",
-    options: { destination: { write: vi.fn() }, level: "info" },
-    fork(label) {
-      return { ...this, label };
-    },
-    info: vi.fn(),
-    warn: vi.fn(),
-    error: vi.fn(),
-    debug: vi.fn(),
-    flush: vi.fn(),
-    close: vi.fn(),
-  };
+  function createLogger(label: string): BuildContext["logger"] {
+    return {
+      label,
+      options: { destination: { write: vi.fn() }, level: "info" },
+      fork: createLogger,
+      info: vi.fn(),
+      warn: vi.fn(),
+      error: vi.fn(),
+      debug: vi.fn(),
+      flush: vi.fn(),
+      close: vi.fn(),
+    };
+  }
+  const logger = createLogger("astro-purge-css");
   const context: BuildContext = {
     dir: pathToFileURL(dir + path.sep),
     logger,
@@ -62,6 +63,17 @@ async function createOutput(files: Record<string, string>) {
       integration.hooks["astro:build:done"]!(context),
   };
 }
+
+it("minifies with CSSNano when enabled by default", async () => {
+  const output = await createOutput({
+    "index.html": '<div class="used"></div>',
+    "site.css": "/*! License notice */ .used { color: red; }",
+  });
+
+  await output.build(purgeCss());
+
+  expect(await output.read("site.css")).toBe(".used{color:red}");
+});
 
 it("keeps used class and attribute selectors found in HTML and client JavaScript", async () => {
   const html = `
