@@ -2,6 +2,7 @@ import type { AstroIntegration } from "astro";
 
 type ObfuscationMethod =
   | "rot18"
+  | "masked"
   | "js-concat"
   | "js-interaction"
   | "svg"

@@ -255,6 +255,129 @@ describe("built email pages", () => {
     }
   });
 
+  it("preserves SVG label references without exposing the recipient in SVG metadata", async () => {
+    const email = "team@example.com";
+    const result = await build(
+      `<a href="mailto:${email}" aria-labelledby="envelope-title" aria-describedby="envelope-desc">
+        <svg role="img">
+          <title id="envelope-title">Contact the team</title>
+          <desc id="envelope-desc">Send a message to ${email}</desc>
+          <style>.envelope { fill: currentColor; }</style>
+          <path class="envelope" d="M0 0"/>
+        </svg>
+      </a>`,
+      { methods: ["masked"] },
+    );
+    expect(result).not.toContain(email);
+    const dom = rendered(result);
+    try {
+      const { document } = dom.window;
+      const control = document.querySelector<HTMLElement>(".masked-email");
+      if (!control) throw new Error("Missing masked reveal control");
+      expect(control.querySelector("svg style")?.textContent).toContain(
+        "fill: currentColor",
+      );
+      vi.useFakeTimers();
+      control.click();
+      vi.advanceTimersByTime(150);
+      const link = control.querySelector("a");
+      expect(link?.getAttribute("href")).toBe(`mailto:${email}`);
+      expect(link?.getAttribute("aria-labelledby")).toBe("envelope-title");
+      expect(link?.getAttribute("aria-describedby")).toBe("envelope-desc");
+      expect(link?.querySelector("svg title")?.textContent).toBe(
+        "Contact the team",
+      );
+      expect(link?.querySelector("svg desc")?.textContent).toBe(
+        "Send a message to email address",
+      );
+    } finally {
+      dom.window.close();
+    }
+  });
+
+  it("keeps the recipient out of raw HTML and the idle DOM before keyboard reveal", async () => {
+    const email = "team@example.com";
+    const encoded = "team%40example.com";
+    const result =
+      await build(`<a id="contact" href="&#9;mailto:${encoded}&#10;"
+      aria-label="Send email to ${email}" title="${encoded}">
+      <strong data-contact="${encoded}">Email the team</strong>
+      <!-- ${email} --><template>${email}</template><script type="application/json">"${email}"</script>
+    </a>`);
+    expect(result).not.toContain(email);
+    expect(result).not.toContain(encoded);
+
+    const dom = rendered(result);
+    try {
+      const { document } = dom.window;
+      const control = document.querySelector<HTMLElement>("#contact");
+      if (!control) throw new Error("Missing contact reveal control");
+      expect(document.documentElement.outerHTML).not.toContain(email);
+      expect(document.querySelector('a[href^="mailto:"]')).toBeNull();
+      expect(control.querySelector("strong")?.textContent).toBe(
+        "Email the team",
+      );
+
+      vi.useFakeTimers();
+      control.focus();
+      control.dispatchEvent(
+        new dom.window.KeyboardEvent("keydown", {
+          key: "Enter",
+          bubbles: true,
+        }),
+      );
+      vi.advanceTimersByTime(150);
+      const link = control.querySelector("a");
+      expect(link?.getAttribute("href")).toBe(`mailto:${email}`);
+      expect(document.activeElement).toBe(link);
+    } finally {
+      dom.window.close();
+    }
+  });
+
+  it("masks each occurrence independently and reveals only on activation", async () => {
+    const email = "team+web42@example.com";
+    const result = await build(
+      `<p>${email}</p><a href="mailto:${email}"><strong>Email the team</strong></a>`,
+      { methods: ["masked"] },
+    );
+    expect(result).not.toMatch(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i);
+    expect(result).not.toContain(Buffer.from(email).toString("base64"));
+    const dom = rendered(result);
+    try {
+      const { document, KeyboardEvent } = dom.window;
+      const controls = document.querySelectorAll<HTMLElement>(".masked-email");
+      expect(controls).toHaveLength(2);
+      const [text, label] = controls;
+      expect(document.documentElement.outerHTML).not.toContain(email);
+      expect(document.querySelector('a[href^="mailto:"]')).toBeNull();
+      const payloads = Array.from(controls, (control) => {
+        const payload = control.getAttribute("data-email-mask");
+        if (!payload) throw new Error("Missing masked email payload");
+        expect(dom.window.atob(payload)).not.toContain(email);
+        return payload;
+      });
+      expect(new Set(payloads).size).toBe(2);
+
+      vi.useFakeTimers();
+      label.click();
+      text.focus();
+      text.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+      vi.advanceTimersByTime(150);
+      const textLink = text.querySelector("a");
+      const labelLink = label.querySelector("a");
+      expect(textLink?.getAttribute("href")).toBe(`mailto:${email}`);
+      expect(labelLink?.getAttribute("href")).toBe(`mailto:${email}`);
+      expect(labelLink?.querySelector("strong")?.textContent).toBe(
+        "Email the team",
+      );
+      expect(document.activeElement).toBe(textLink);
+      expect(document.querySelector("[data-email-mask]")).toBeNull();
+    } finally {
+      dom.window.close();
+    }
+  });
+
   it("recognizes the decoder as an actual script and preserves legacy Base64 reveals", async () => {
     const marker =
       "Email Obfuscation Decoder - Client-side JavaScript for Astro Email";
@@ -310,6 +433,32 @@ describe("built email pages", () => {
       "mailto:team@example.com",
     );
     dom.window.close();
+  });
+
+  it("refreshes a stale marked decoder when adding masked controls", async () => {
+    const result = await build(
+      `<script id="previous-decoder" data-astro-email-obfuscation-decoder>
+        window.oldDecoderRan = true;
+      </script><p>team@example.com</p>`,
+      { methods: ["masked"] },
+    );
+    const dom = rendered(result);
+    try {
+      const { document } = dom.window;
+      expect(document.scripts).toHaveLength(1);
+      expect(document.scripts[0].id).toBe("previous-decoder");
+      expect(Reflect.get(dom.window, "oldDecoderRan")).toBeUndefined();
+      const control = document.querySelector<HTMLElement>(".masked-email");
+      if (!control) throw new Error("Missing masked reveal control");
+      vi.useFakeTimers();
+      control.click();
+      vi.advanceTimersByTime(150);
+      expect(control.querySelector("a")?.getAttribute("href")).toBe(
+        "mailto:team@example.com",
+      );
+    } finally {
+      dom.window.close();
+    }
   });
 
   it("restores structured labels after double-click confirmation times out", async () => {

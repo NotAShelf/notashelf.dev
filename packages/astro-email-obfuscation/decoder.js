@@ -107,6 +107,36 @@ document.addEventListener(
       makeInteractive(element);
     });
 
+    document.querySelectorAll(".masked-email").forEach(function (element) {
+      element.addEventListener("click", function () {
+        const payload = element.getAttribute("data-email-mask");
+        if (!payload) return;
+        let bytes;
+        try {
+          bytes = atob(payload);
+        } catch (error) {
+          if (error?.name !== "InvalidCharacterError") throw error;
+          console.error(
+            "Could not reveal email: invalid masked payload.",
+            error,
+          );
+          return;
+        }
+        if (!bytes.length || bytes.length % 2 !== 0) return;
+        const length = bytes.length / 2;
+        let email = "";
+        for (let i = 0; i < length; i++) {
+          email += String.fromCharCode(
+            bytes.charCodeAt(i) ^ bytes.charCodeAt(i + length),
+          );
+        }
+        revealEmail(element, email);
+        element.classList.remove("masked-email");
+        element.removeAttribute("data-email-mask");
+      });
+      makeInteractive(element);
+    });
+
     document.querySelectorAll(".js-concat-email").forEach(function (element) {
       element.addEventListener("click", function () {
         const part1 = this.getAttribute("data-p1");
@@ -333,14 +363,14 @@ document.addEventListener(
       .email-obfuscation-char-visible { display: inline !important; }
       .email-obfuscation-hidden { display: none !important; }
       .email-obfuscation-clicking { opacity: 0.7; }
-      .rot18-email, .js-concat-email, .js-interaction-email,
+      .masked-email, .rot18-email, .js-concat-email, .js-interaction-email,
       .css-hidden-email, .reverse-email[data-reversed], .deconstructed-email, .b64-email {
         transition: opacity 0.15s ease-in-out;
       }
       .css-hidden-email .hidden-char { transition: display 0.3s ease-in-out; }
       .svg-email:hover { opacity: 0.8; }
       @media (prefers-reduced-motion: reduce) {
-        .rot18-email, .js-concat-email, .js-interaction-email,
+        .masked-email, .rot18-email, .js-concat-email, .js-interaction-email,
         .css-hidden-email, .reverse-email[data-reversed],
         .deconstructed-email, .b64-email, .svg-email {
           transition: none !important;

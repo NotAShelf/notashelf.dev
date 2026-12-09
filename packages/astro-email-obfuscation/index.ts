@@ -1,4 +1,5 @@
 import type { AstroIntegration } from "astro";
+import { randomBytes } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,6 +14,7 @@ import {
 
 export type ObfuscationMethod =
   | "rot18"
+  | "masked"
   | "js-concat"
   | "js-interaction"
   | "svg"
@@ -73,6 +75,7 @@ const SKIPPED_ELEMENTS = {
 const INTERACTIVE_ELEMENTS = ["a", "button", "label", "summary"];
 const OBFUSCATION_CLASSES = {
   "rot18-email": true,
+  "masked-email": true,
   "b64-email": true,
   "reverse-email": true,
   "reverse-email-data": true,
@@ -194,9 +197,12 @@ function isInlineDecoder(node: Element): boolean {
 }
 
 function mailtoAddress(anchor: Element): string | undefined {
-  const recipient = /^mailto:([^?#]+)$/i.exec(
-    attribute(anchor, "href") ?? "",
-  )?.[1];
+  // Match the browser's normalization of URL attributes before parsing mailto.
+  const href = (attribute(anchor, "href") ?? "")
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: URL parsing trims C0 controls and spaces.
+    .replace(/^[\x00-\x20]+|[\x00-\x20]+$/g, "")
+    .replace(/[\t\r\n]/g, "");
+  const recipient = /^mailto:([^?#]+)$/i.exec(href)?.[1];
   if (recipient) {
     try {
       return decodeURIComponent(recipient);
@@ -227,7 +233,16 @@ function preserveMailtoLabel(
   placeholder: string,
 ): Element {
   const plainAddress = email.toLowerCase();
-  const safe = (value: string) => !value.toLowerCase().includes(plainAddress);
+  const safe = (value: string) => {
+    // Recipients are ASCII. Check percent escapes even next to malformed ones.
+    const decoded = value.replace(/%([\da-f]{2})/gi, (_, byte: string) =>
+      String.fromCharCode(Number.parseInt(byte, 16)),
+    );
+    return (
+      !value.toLowerCase().includes(plainAddress) &&
+      !decoded.toLowerCase().includes(plainAddress)
+    );
+  };
   const interactive = method !== "svg" && method !== "http-redirect";
   let labelledControl = control;
 
@@ -249,15 +264,26 @@ function preserveMailtoLabel(
       ? `<span data-astro-email-address>${placeholder}</span>`
       : placeholder;
 
-    function labelChildren(node: Element): ChildNode[] {
-      if (Object.hasOwn(SKIPPED_ELEMENTS, node.tagName)) return [];
-      return node.tagName === "script" ? [] : node.childNodes;
+    function isSvgLabelMetadata(node: Element): boolean {
+      return (
+        node.namespaceURI === html.NS.SVG &&
+        ["title", "desc", "style"].includes(node.tagName)
+      );
+    }
+
+    function isLabelElement(node: ChildNode): node is Element {
+      return (
+        isElementNode(node) &&
+        node.tagName !== "script" &&
+        (!Object.hasOwn(SKIPPED_ELEMENTS, node.tagName) ||
+          isSvgLabelMetadata(node))
+      );
     }
 
     function labelText(node: ChildNode): string {
       if (isTextNode(node)) return node.value;
-      if (!isElementNode(node)) return "";
-      return labelChildren(node).map(labelText).join("");
+      if (!isLabelElement(node) || isSvgLabelMetadata(node)) return "";
+      return node.childNodes.map(labelText).join("");
     }
 
     // Match across formatting boundaries, but insert only one marker per address.
@@ -292,14 +318,22 @@ function preserveMailtoLabel(
             appendChild(parent, part);
           return;
         }
-      }
-      if (isElementNode(node)) {
+      } else if (isLabelElement(node)) {
         node.attrs = node.attrs.filter((attr) => safe(attr.value));
-        const children = labelChildren(node);
-        if (children.length) {
-          node.childNodes = [];
+        const children = node.childNodes;
+        node.childNodes = [];
+        if (isSvgLabelMetadata(node)) {
+          // SVG metadata is separate from the visible label and cannot use HTML reveal markers.
+          const text = children.map(labelText).join("");
+          if (node.tagName === "style" && !safe(text)) return;
+          const redacted = text.replace(addressPattern, "email address");
+          insertText(node, safe(redacted) ? redacted : "Email address");
+        } else {
           for (const child of children) appendLabel(node, child);
         }
+      } else {
+        // Comments and skipped subtrees aren't part of the visible label.
+        return;
       }
       appendChild(parent, node);
     }
@@ -394,6 +428,21 @@ export default function astroEmailObfuscation(
         'role="button" tabindex="0" aria-label="Click to reveal email address" ' +
         `title="Email address obfuscated for privacy">${placeholder}</span>` +
         fallback
+      );
+    },
+    masked: (email: string) => {
+      const bytes = Buffer.from(email, "ascii");
+      const mask = randomBytes(bytes.length);
+      for (let i = 0; i < bytes.length; i++) bytes[i] ^= mask[i];
+      // The browser gets both halves; this obscures the address, not access to it.
+      const payload = Buffer.concat([mask, bytes]).toString("base64");
+      const fallback = includeFallbacks
+        ? "<noscript><span>[JavaScript required for email]</span></noscript>"
+        : "";
+      return (
+        `<span class="masked-email" data-email-mask="${payload}" ` +
+        'role="button" tabindex="0" aria-label="Click to reveal email address">' +
+        `${placeholder}</span>${fallback}`
       );
     },
     "js-concat": (email: string) => {
@@ -656,15 +705,20 @@ export default function astroEmailObfuscation(
     visit(document);
     if (!emailCount) return { content, emailCount };
 
+    const decoderText = `\n${decoderScript}\n`;
+    const existingDecoderText = existingDecoder?.childNodes[0];
     if (
-      !existingDecoder ||
-      attribute(existingDecoder, DECODER_ATTRIBUTE) === undefined
+      !existingDecoderText ||
+      !isTextNode(existingDecoderText) ||
+      existingDecoderText.value !== decoderText ||
+      (existingDecoder &&
+        attribute(existingDecoder, DECODER_ATTRIBUTE) === undefined)
     ) {
       const script =
         existingDecoder ?? createElement("script", html.NS.HTML, []);
       setAttribute(script, DECODER_ATTRIBUTE, "");
       script.childNodes = [];
-      insertText(script, `\n${decoderScript}\n`);
+      insertText(script, decoderText);
 
       const location = existingDecoder?.sourceCodeLocation;
       const afterDoctype = document.childNodes.find(

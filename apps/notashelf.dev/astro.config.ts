@@ -81,7 +81,7 @@ export default defineConfig({
     mdx(),
 
     emailObfuscation({
-      methods: ["rot18"],
+      methods: ["masked"],
       placeholder: "me @ domain",
       // SSH targets in code samples look like email addresses.
       excludeSelector: ".no-obfuscate, code",
