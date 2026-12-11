@@ -246,7 +246,6 @@ document.addEventListener(
               placeholder.classList.add("email-obfuscation-hidden");
             }
 
-            // After a brief moment, replace with proper email link
             setTimeout(() => {
               revealEmail(this, email, false);
               this.classList.remove("css-hidden-email");

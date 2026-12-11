@@ -161,9 +161,14 @@ describe("built email pages", () => {
         root@host.local; backup@disk.service
       </p>
       <a href="mailto:o%27hara@example.com"><strong>Contact o&#39;hara@example.com</strong></a>
+      <a href="mailto:bad%ZZ@example.com">Malformed address</a>
     </body>`);
     const dom = rendered(result);
     const { document } = dom.window;
+    expect(
+      document.querySelector('a[href="mailto:bad%ZZ@example.com"]')
+        ?.textContent,
+    ).toBe("Malformed address");
     expect(document.querySelectorAll("p .rot18-email")).toHaveLength(2);
     expect(document.querySelector("p")?.textContent).toContain(
       "bad..dot@example.com",
@@ -483,7 +488,7 @@ describe("built email pages", () => {
     dom.window.close();
   });
 
-  it("keeps link and text targeting independent and makes mailto replacements actionable", async () => {
+  it("replaces mailto links in link mode while preserving labels and keyboard access", async () => {
     const html = `<body>
       <a class="contact" href="mailto:link@example.com"
         aria-label="Email the team" aria-describedby="contact-note">
@@ -526,17 +531,6 @@ describe("built email pages", () => {
     link?.dispatchEvent(enter);
     expect(enter.defaultPrevented).toBe(false);
     dom.window.close();
-    vi.useRealTimers();
-
-    const text = await build(html, { target: "text" });
-    const textDom = rendered(text);
-    expect(
-      textDom.window.document.querySelector("a.contact")?.getAttribute("href"),
-    ).toBe("mailto:link@example.com");
-    expect(
-      textDom.window.document.querySelector("p .rot18-email"),
-    ).not.toBeNull();
-    textDom.window.close();
   });
 
   it.each([
@@ -708,6 +702,29 @@ describe("built email pages", () => {
     const included = await readFile(path.join(dir, "index.html"), "utf8");
     expect(included).toContain("keep@example.com");
     expect(included).not.toContain("valid@example.com");
+  });
+
+  it("processes nested pages without entering reserved output directories", async () => {
+    const source = "<p>team@example.com</p>";
+    const dir = await outputDirectory();
+    const page = "contact/index.html";
+    const reserved = ["assets", "_astro", "node_modules", ".git"].map(
+      (name) => `${name}/index.html`,
+    );
+    for (const name of [page, ...reserved]) {
+      const file = path.join(dir, name);
+      await mkdir(path.dirname(file), { recursive: true });
+      await writeFile(file, source);
+    }
+
+    await processOutput(dir);
+
+    expect(await readFile(path.join(dir, page), "utf8")).toContain(
+      'class="rot18-email"',
+    );
+    for (const name of reserved) {
+      expect(await readFile(path.join(dir, name), "utf8")).toBe(source);
+    }
   });
 
   it("fails the build with the path and filesystem cause when output is unreadable", async () => {

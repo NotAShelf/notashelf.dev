@@ -16,6 +16,10 @@
   "files": [
     "index.ts",
     "index.d.ts",
+    "src/build-output.ts",
+    "src/options.ts",
+    "src/render-email.ts",
+    "src/transform-html.ts",
     "decoder.js",
     "README.md",
     "LICENSE"

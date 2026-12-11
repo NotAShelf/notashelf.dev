@@ -4,8 +4,9 @@
     "outDir": "dist",
     "declaration": true,
     "composite": true,
+    "rewriteRelativeImportExtensions": true,
     "noEmit": false
   },
-  "include": ["index.ts"],
+  "include": ["index.ts", "src/*.ts"],
   "exclude": ["node_modules", "dist"]
 }
