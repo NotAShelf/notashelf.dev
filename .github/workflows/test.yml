@@ -28,7 +28,7 @@ jobs:
         uses: codecov/codecov-action@v7
         if: always()
         with:
-          directory: ./apps/notashelf.dev/coverage
+          directory: ./coverage
           flags: unittests
           name: codecov-umbrella
           fail_ci_if_error: false

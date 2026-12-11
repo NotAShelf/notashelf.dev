@@ -1,29 +1,9 @@
-import { defineConfig, defineProject } from "vitest/config";
-import * as path from "path";
-
-const alias = (name: string) => {
-  const find = `@notashelf.dev/${name}`;
-  const replacement = path.join(import.meta.dirname, "packages", name, "src");
-  return { find, replacement };
-};
-
-export const projectConfig = defineProject({
-  test: {
-    alias: [alias("notashelf.dev")],
-  },
-});
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
     globals: true,
-    projects: [
-      "./apps/notashelf.dev",
-      "./packages/astro-email-obfuscation",
-      "./packages/astro-mathjax",
-      "./packages/astro-purge-css",
-      "./packages/remark-em-dash",
-      "./packages/vite-copyright-replace",
-    ],
+    projects: ["./apps/*", "./packages/*"],
     coverage: {
       exclude: [
         ".github",
@@ -34,7 +14,7 @@ export default defineConfig({
         "**/vitest.workspace.ts",
         "**/coverage/",
         "**/.astro/",
-        "**/__tests__/**",
+        "**/__tests__/**", // no lets write tests for tests, lol
         // Types etc.
         "**/dist/**",
         "**/types.*.ts",
