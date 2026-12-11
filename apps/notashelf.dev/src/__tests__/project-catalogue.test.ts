@@ -5,7 +5,7 @@ import {
   writeCatalogueState,
   type CatalogueState,
   type ProjectRecord,
-} from "../lib/projectCatalogue";
+} from "../lib/projects/catalogue";
 
 const project: ProjectRecord = {
   id: "example",

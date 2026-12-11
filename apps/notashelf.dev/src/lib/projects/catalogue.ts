@@ -1,5 +1,26 @@
-export type ProjectCategory =
-  "nix" | "tools" | "desktop" | "libraries" | "web" | "experiments";
+export const categories = [
+  { id: "nix", label: "Nix & infrastructure" },
+  { id: "tools", label: "Developer tools" },
+  { id: "desktop", label: "Desktop & Linux" },
+  { id: "libraries", label: "Libraries" },
+  { id: "web", label: "Web & services" },
+  { id: "experiments", label: "Experiments" },
+] as const;
+
+export type ProjectCategory = (typeof categories)[number]["id"];
+
+export const statuses = [
+  { id: "all", label: "All projects" },
+  { id: "active", label: "Active" },
+  { id: "inactive", label: "Inactive" },
+] as const;
+
+export const sorts = [
+  { id: "newest", label: "Newest started" },
+  { id: "oldest", label: "Oldest started" },
+  { id: "name", label: "Alphabetical" },
+  { id: "relevance", label: "Relevance" },
+] as const;
 
 export interface ProjectRecord {
   id: string;
@@ -14,116 +35,18 @@ export interface ProjectRecord {
 
 export interface CatalogueState {
   query: string;
-  status: "all" | "active" | "inactive";
+  status: (typeof statuses)[number]["id"];
   category: ProjectCategory | "all";
   tags: string[];
-  sort: "newest" | "oldest" | "name" | "relevance";
+  sort: (typeof sorts)[number]["id"];
 }
 
-export const categories: readonly { id: ProjectCategory; label: string }[] = [
-  { id: "nix", label: "Nix & infrastructure" },
-  { id: "tools", label: "Developer tools" },
-  { id: "desktop", label: "Desktop & Linux" },
-  { id: "libraries", label: "Libraries" },
-  { id: "web", label: "Web & services" },
-  { id: "experiments", label: "Experiments" },
-];
+export function projectYear(date: ProjectRecord["startDate"]): string {
+  return date?.slice(0, 4) ?? "Undated";
+}
 
-const projectCategories: Partial<Record<string, ProjectCategory>> = {
-  adifox: "nix",
-  bagel: "web",
-  basix: "nix",
-  batmon: "desktop",
-  bsix: "libraries",
-  catapi: "web",
-  circus: "nix",
-  direnvnvim: "tools",
-  dix: "nix",
-  drvq: "nix",
-  "duo-flake": "nix",
-  eh: "nix",
-  everysha256hash: "experiments",
-  evix: "libraries",
-  flint: "nix",
-  flipoff: "experiments",
-  gcolor: "desktop",
-  "gh-notify": "tools",
-  goblin: "web",
-  hallmark: "libraries",
-  hjem: "nix",
-  hyprascii: "experiments",
-  hyprkeys: "desktop",
-  inquisitor: "tools",
-  ioshelfka: "nix",
-  iris: "web",
-  knell: "libraries",
-  laden: "desktop",
-  licenseit: "tools",
-  lithic: "desktop",
-  lychee: "desktop",
-  manban: "web",
-  mdlinkt: "tools",
-  microfetch: "desktop",
-  micros: "nix",
-  misstep: "libraries",
-  mpvrc: "libraries",
-  narnia: "nix",
-  ncro: "nix",
-  ndg: "nix",
-  nff: "desktop",
-  nh: "nix",
-  "nix-bindings": "libraries",
-  "nix-evaluator-stats": "nix",
-  "nix-hash": "libraries",
-  "nix-installable": "libraries",
-  "nix-oci": "nix",
-  "nixdg-ninja": "nix",
-  nixdoc: "libraries",
-  nixhtml: "web",
-  nixon: "libraries",
-  "nixos-core": "nix",
-  nixpkgs: "nix",
-  nodus: "tools",
-  "notashelf-dev": "web",
-  np: "desktop",
-  nuff: "tools",
-  nvf: "nix",
-  nyx: "nix",
-  nyxexprs: "nix",
-  oracle: "nix",
-  rags: "desktop",
-  rns: "libraries",
-  rom: "nix",
-  schizofox: "nix",
-  searcli: "tools",
-  slight: "desktop",
-  smfh: "nix",
-  spam: "nix",
-  sprintnvim: "tools",
-  ssa: "desktop",
-  stash: "desktop",
-  statixnvim: "tools",
-  "syntax-gaslightingnvim": "experiments",
-  tack: "nix",
-  tailray: "desktop",
-  tct: "tools",
-  tempus: "tools",
-  "tree-sitter-direnv": "libraries",
-  "tree-sitter-rhai": "libraries",
-  tuigreet: "desktop",
-  unphish: "web",
-  wallpkgs: "nix",
-  watchdog: "web",
-  watt: "desktop",
-  "xdg-utilsnu": "desktop",
-  zenver: "experiments",
-};
-
-export function classifyProject(id: string): ProjectCategory {
-  const key = id.toLowerCase();
-  return Object.hasOwn(projectCategories, key)
-    ? (projectCategories[key] ?? "experiments")
-    : "experiments";
+export function catalogueSort({ sort, query }: CatalogueState) {
+  return sort === "relevance" && !query.trim() ? "newest" : sort;
 }
 
 function normalizeTags(tags: readonly string[]): string[] {
@@ -149,7 +72,7 @@ export function selectProjects(
   const requiredTags = normalizeTags(state.tags).map((tag) =>
     tag.toLowerCase(),
   );
-  const sort = state.sort === "relevance" && !query ? "newest" : state.sort;
+  const sort = catalogueSort(state);
   const matches: {
     project: ProjectRecord;
     title: string;
@@ -224,16 +147,10 @@ export function readCatalogueState(params: URLSearchParams): CatalogueState {
 
   return {
     query,
-    status: status === "active" || status === "inactive" ? status : "all",
+    status: statuses.find(({ id }) => id === status)?.id ?? "all",
     category: categories.find(({ id }) => id === category)?.id ?? "all",
     tags: normalizeTags(params.getAll("tag")),
-    sort:
-      sort === "newest" ||
-      sort === "oldest" ||
-      sort === "name" ||
-      sort === "relevance"
-        ? sort
-        : "newest",
+    sort: sorts.find(({ id }) => id === sort)?.id ?? "newest",
   };
 }
 

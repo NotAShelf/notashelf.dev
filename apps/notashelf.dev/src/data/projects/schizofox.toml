@@ -1,4 +1,5 @@
 active      = true
+category    = "nix"
 description = "Privacy and security oriented Firefox configuration for Home-manager"
 featurable  = true
 sourceUrl   = "https://github.com/schizofox/schizofox"

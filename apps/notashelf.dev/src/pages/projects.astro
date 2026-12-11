@@ -2,11 +2,13 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import {
   categories,
-  classifyProject,
+  projectYear,
+  sorts,
+  statuses,
   selectProjects,
   readCatalogueState,
   type ProjectRecord,
-} from "@lib/projectCatalogue";
+} from "@lib/projects/catalogue";
 import { getCollection } from "astro:content";
 import "../styles/components/project-catalogue.scss";
 
@@ -19,7 +21,7 @@ const projects: ProjectRecord[] = (await getCollection("projects")).map(
     startDate: data.startDate?.toISOString() ?? null,
     active: data.active,
     tags: data.tags,
-    category: classifyProject(id),
+    category: data.category,
   }),
 );
 const sortedProjects = selectProjects(
@@ -48,7 +50,6 @@ const formatDate = (date: string) =>
     year: "numeric",
     timeZone: "UTC",
   });
-const getYear = (date: string | null) => (date ? date.slice(0, 4) : "Undated");
 ---
 
 <BaseLayout
@@ -99,23 +100,29 @@ const getYear = (date: string | null) => (date ? date.slice(0, 4) : "Undated");
         </form>
         <div class="catalogue-toolbar">
           <div class="status-filters" role="group" aria-label="Project status">
-            <button type="button" data-status="all" aria-pressed="true">
-              All projects <span>{projects.length}</span>
-            </button>
-            <button type="button" data-status="active" aria-pressed="false">
-              Active <span>{activeCount}</span>
-            </button>
-            <button type="button" data-status="inactive" aria-pressed="false">
-              Inactive <span>{projects.length - activeCount}</span>
-            </button>
+            {statuses.map(({ id, label }) => (
+              <button
+                type="button"
+                data-status={id}
+                aria-pressed={id === "all"}
+              >
+                {label}{" "}
+                <span>
+                  {id === "all"
+                    ? projects.length
+                    : id === "active"
+                      ? activeCount
+                      : projects.length - activeCount}
+                </span>
+              </button>
+            ))}
           </div>
           <label class="sort-control" for="project-sort">
             Sort{" "}
             <select id="project-sort">
-              <option value="newest">Newest started</option>
-              <option value="oldest">Oldest started</option>
-              <option value="name">Alphabetical</option>
-              <option value="relevance">Relevance</option>
+              {sorts.map(({ id, label }) => (
+                <option value={id}>{label}</option>
+              ))}
             </select>
           </label>
         </div>
@@ -228,11 +235,11 @@ const getYear = (date: string | null) => (date ? date.slice(0, 4) : "Undated");
                   data-year-heading
                   hidden={
                     index > 0 &&
-                    getYear(sortedProjects[index - 1].startDate) ===
-                      getYear(project.startDate)
+                    projectYear(sortedProjects[index - 1].startDate) ===
+                      projectYear(project.startDate)
                   }
                 >
-                  {getYear(project.startDate)}
+                  {projectYear(project.startDate)}
                 </div>
                 <article class="project-entry">
                   <div class="entry-heading">
@@ -304,5 +311,5 @@ const getYear = (date: string | null) => (date ? date.slice(0, 4) : "Undated");
 </BaseLayout>
 
 <script>
-  import "../scripts/project-catalogue";
+  import "@lib/projects/catalogue-client";
 </script>

@@ -1,4 +1,5 @@
 active      = true
+category    = "nix"
 description = "Adios-based Firefox wrapper built on wrapFirefox"
 sourceUrl   = "https://github.com/NotAShelf/adifox"
 startDate   = 2026-02-07

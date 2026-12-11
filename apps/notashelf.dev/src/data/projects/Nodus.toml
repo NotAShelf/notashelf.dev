@@ -1,4 +1,5 @@
 active      = false
+category    = "tools"
 description = "Personal Neovim plugin to highlight and open links"
 featurable  = false
 sourceUrl   = "https://github.com/NotAShelf/Nodus"

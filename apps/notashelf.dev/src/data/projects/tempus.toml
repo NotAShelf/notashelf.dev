@@ -1,4 +1,5 @@
 active      = true
+category    = "tools"
 description = "Tiny, simple, portable terminal timer utility with style"
 sourceUrl   = "https://github.com/NotAShelf/tempus"
 startDate   = 2025-12-01

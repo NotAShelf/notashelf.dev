@@ -1,4 +1,5 @@
 active      = false
+category    = "web"
 description = "Small, robust and quick webserver in C"
 featurable  = false
 sourceUrl   = "https://github.com/NotAShelf/iris"

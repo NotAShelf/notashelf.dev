@@ -1,39 +1,23 @@
 import fs from "node:fs/promises";
-import path from "node:path";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { glob } from "glob";
+import { parse } from "smol-toml";
+import {
+  projectDataPath,
+  projectFilePattern,
+  projectSchema,
+} from "../apps/notashelf.dev/src/lib/projects/project-record.ts";
 
-const root = new URL("..", import.meta.url).pathname;
-const projectsDir = path.join(root, "apps/notashelf.dev/src/data/projects");
-const exemptionsFile = path.join(
-  root,
-  ".github/project-catalog-exemptions.json",
+const projectsDir = fileURLToPath(
+  new URL(projectDataPath, new URL("../apps/notashelf.dev/", import.meta.url)),
+);
+const exemptionsFile = new URL(
+  "../.github/project-catalog-exemptions.json",
+  import.meta.url,
 );
 const yearMs = 365 * 24 * 60 * 60 * 1000;
 const staleBefore = new Date(Date.now() - yearMs);
-
-function parseToml(source) {
-  const data = {};
-
-  for (const rawLine of source.split("\n")) {
-    const line = rawLine.trim();
-    if (!line || line.startsWith("#")) continue;
-
-    const match = line.match(/^([A-Za-z0-9_-]+)\s*=\s*(.+)$/);
-    if (!match) continue;
-
-    const [, key, rawValue] = match;
-    const value = rawValue.trim();
-
-    if (value === "true" || value === "false") {
-      data[key] = value === "true";
-    } else if (value.startsWith('"') && value.endsWith('"')) {
-      data[key] = value.slice(1, -1);
-    } else {
-      data[key] = value;
-    }
-  }
-
-  return data;
-}
 
 function githubRepoFromUrl(sourceUrl) {
   const match = sourceUrl.match(
@@ -90,17 +74,22 @@ async function listOwnerRepos(owner) {
 }
 
 async function main() {
-  const files = (await fs.readdir(projectsDir))
-    .filter((file) => file.endsWith(".toml"))
-    .sort();
+  const files = (
+    await glob(projectFilePattern, { cwd: projectsDir, nodir: true })
+  ).sort();
   const exemptions = await readExemptions();
   const catalogedRepos = new Set();
   const errors = [];
 
   for (const file of files) {
-    const fullPath = path.join(projectsDir, file);
-    const project = parseToml(await fs.readFile(fullPath, "utf8"));
-    const repo = githubRepoFromUrl(project.sourceUrl ?? "");
+    const fullPath = resolve(projectsDir, file);
+    let project;
+    try {
+      project = projectSchema.parse(parse(await fs.readFile(fullPath, "utf8")));
+    } catch (cause) {
+      throw new Error(`Invalid project record: ${file}`, { cause });
+    }
+    const repo = githubRepoFromUrl(project.sourceUrl);
     if (!repo) continue;
 
     catalogedRepos.add(repo);

@@ -1,4 +1,5 @@
 active      = true
+category    = "libraries"
 description = "Experimental Rust bindings for the pure C API of Nix, the build tool"
 sourceUrl   = "https://github.com/NotAShelf/nix-bindings"
 startDate   = 2025-07-20

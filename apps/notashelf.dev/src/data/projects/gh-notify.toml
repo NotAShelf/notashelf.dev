@@ -1,4 +1,5 @@
 active      = true
+category    = "tools"
 description = "GitHub CLI extension to display GitHub notifications"
 sourceUrl   = "https://github.com/NotAShelf/gh-notify"
 startDate   = 2025-08-17

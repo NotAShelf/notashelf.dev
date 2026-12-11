@@ -1,4 +1,5 @@
 active      = false
+category    = "desktop"
 description = "Simple, streamlined and pretty aggregator for systemd-analyze security."
 featurable  = false
 sourceUrl   = "https://github.com/NotAShelf/ssa"

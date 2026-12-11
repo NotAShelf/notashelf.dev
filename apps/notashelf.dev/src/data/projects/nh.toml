@@ -1,4 +1,5 @@
 active      = true
+category    = "nix"
 description = "Yet another Nix CLI helper"
 sourceUrl   = "https://github.com/nix-community/nh"
 startDate   = 2025-07-01

@@ -1,4 +1,5 @@
 active      = false
+category    = "desktop"
 description = "Smooth Light - Backlight and LED devices control for Linux"
 featurable  = false
 sourceUrl   = "https://github.com/NotAShelf/slight"

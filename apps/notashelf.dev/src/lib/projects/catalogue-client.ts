@@ -1,12 +1,15 @@
 import {
+  catalogueSort,
   categories,
+  projectYear,
+  statuses,
   readCatalogueState,
   selectProjects,
   writeCatalogueState,
   type CatalogueState,
   type ProjectCategory,
   type ProjectRecord,
-} from "../lib/projectCatalogue";
+} from "./catalogue";
 
 const root = document.querySelector<HTMLElement>(".projects-index");
 
@@ -113,7 +116,7 @@ if (root) {
         state.query = "";
       });
     if (state.status !== "all")
-      addFilter(state.status === "active" ? "Active" : "Inactive", () => {
+      addFilter(statuses.find(({ id }) => id === state.status)!.label, () => {
         state.status = "all";
       });
     if (state.category !== "all")
@@ -135,15 +138,13 @@ if (root) {
 
     const fragment = document.createDocumentFragment();
     let previousYear = "";
-    const chronological =
-      state.sort === "newest" ||
-      state.sort === "oldest" ||
-      (state.sort === "relevance" && !state.query.trim());
+    const sortMode = catalogueSort(state);
+    const chronological = sortMode === "newest" || sortMode === "oldest";
     const matchedIds = new Set(matches.map((project) => project.id));
     for (const project of matches) {
       const entry = entries.get(project.id)!;
       entry.hidden = false;
-      const year = project.startDate?.slice(0, 4) ?? "Undated";
+      const year = projectYear(project.startDate);
       entry.querySelector<HTMLElement>("[data-year-heading]")!.hidden =
         !chronological || previousYear === year;
       previousYear = year;

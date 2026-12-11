@@ -1,6 +1,12 @@
 import { defineCollection } from "astro:content";
 import { z } from "astro/zod";
 import { glob } from "astro/loaders";
+import { categories } from "./lib/projects/catalogue";
+import {
+  projectDataPath,
+  projectFilePattern,
+  projectSchema,
+} from "./lib/projects/project-record";
 
 const posts = defineCollection({
   loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "../../content/posts" }),
@@ -17,17 +23,10 @@ const posts = defineCollection({
 });
 
 const projects = defineCollection({
-  loader: glob({ pattern: "**/[^_]*.toml", base: `./src/data/projects` }),
-  schema: () =>
-    z.object({
-      title: z.string(),
-      description: z.string().optional(),
-      sourceUrl: z.string(),
-      startDate: z.coerce.date().optional(),
-      tags: z.array(z.string()).default([]),
-      active: z.boolean().default(true),
-      featurable: z.boolean().default(true),
-    }),
+  loader: glob({ pattern: projectFilePattern, base: projectDataPath }),
+  schema: projectSchema.extend({
+    category: z.enum(categories.map(({ id }) => id)),
+  }),
 });
 
 const lists = defineCollection({

@@ -1,4 +1,5 @@
 active      = true
+category    = "libraries"
 description = "Pure Rust implementation of the hashing algorithms used by the Nix package manager"
 sourceUrl   = "https://github.com/manic-systems/nix-hash"
 startDate   = 2026-06-13

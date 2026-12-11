@@ -1,4 +1,5 @@
 active      = true
+category    = "nix"
 description = "Dashboard for tracking Nix evaluator performance and statistics"
 featurable  = true
 sourceUrl   = "https://github.com/NotAShelf/nix-evaluator-stats"

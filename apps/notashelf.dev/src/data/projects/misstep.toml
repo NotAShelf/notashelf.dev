@@ -1,4 +1,5 @@
 active      = true
+category    = "libraries"
 description = "Rust error reports with compile-time-selected formatting"
 sourceUrl   = "https://github.com/manic-systems/misstep"
 startDate   = 2026-10-16

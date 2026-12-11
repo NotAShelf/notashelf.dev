@@ -6,6 +6,9 @@ on:
     paths:
       - ".github/project-catalog-exemptions.json"
       - ".github/workflows/project-catalog.yml"
+      - "apps/notashelf.dev/src/lib/projects/project-record.ts"
+      - "package.json"
+      - "pnpm-lock.yaml"
       - "apps/notashelf.dev/src/data/projects/**"
       - "scripts/check-project-catalog.js"
   push:
@@ -13,6 +16,9 @@ on:
     paths:
       - ".github/project-catalog-exemptions.json"
       - ".github/workflows/project-catalog.yml"
+      - "apps/notashelf.dev/src/lib/projects/project-record.ts"
+      - "package.json"
+      - "pnpm-lock.yaml"
       - "apps/notashelf.dev/src/data/projects/**"
       - "scripts/check-project-catalog.js"
   workflow_dispatch:
@@ -27,10 +33,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
           node-version: 24
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Check project catalog
         run: node scripts/check-project-catalog.js

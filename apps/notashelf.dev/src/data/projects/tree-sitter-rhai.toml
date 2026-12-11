@@ -1,4 +1,5 @@
 active      = true
+category    = "libraries"
 description = "Tree-sitter grammar for Rhai"
 sourceUrl   = "https://github.com/NotAShelf/tree-sitter-rhai"
 startDate   = 2026-10-05
