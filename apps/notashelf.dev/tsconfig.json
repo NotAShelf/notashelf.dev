@@ -27,8 +27,8 @@
   },
   "include": [
     ".astro/types.d.ts",
-    "src/**/*.d.ts",
-    "src/**/*.svelte"
+    "src/**/*",
+    "astro.config.ts"
   ],
   "exclude": [
     "dist",

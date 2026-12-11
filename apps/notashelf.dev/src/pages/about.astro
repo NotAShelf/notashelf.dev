@@ -9,6 +9,7 @@ import Avatar from "@/images/notashelf-pfp.png";
 import snugLogo from "@/images/snug-logo.png";
 import FeaturedProjects from "@components/FeaturedProjects.astro";
 import BaseLayout from "@layouts/BaseLayout.astro";
+import type { ImageMetadata } from "astro";
 import { Icon } from "astro-icon/components";
 import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
@@ -41,46 +42,32 @@ const getIconByName = (name: string): string => {
   return icons[name] || "code-branch";
 };
 
-interface ProcessedAffiliation {
-  id: string;
-  logo: string;
-  name: string;
-  description: string;
-  isIcon: boolean;
-}
+const logoMap: Partial<Record<string, ImageMetadata>> = {
+  "git-logo.svg": gitLogo,
+  "hyprland-community-logo.png": hyprlandCommunityLogo,
+  "hyprland-logo.png": hyprlandLogo,
+  "manic-systems-logo.png": manicSystemsLogo,
+  "nix-community-logo.png": nixCommunityLogo,
+  "nixos-logo.svg": nixosLogo,
+  "snug-logo.png": snugLogo,
+};
 
-// Process affiliations to convert string icon names to actual icon objects
-const affiliations: ProcessedAffiliation[] = await Promise.all(
-  sortedAffiliationsEntries.map(async (entry) => {
-    const data = entry.data;
-    if (data.isIcon && data.logoIcon) {
-      return {
-        id: entry.id,
+const affiliations = sortedAffiliationsEntries.map(({ data }) => {
+  const { name, description } = data;
+  return data.isIcon && data.logoIcon
+    ? {
+        name,
+        description,
+        isIcon: true as const,
         logo: getIconByName(data.logoIcon),
-        name: data.name,
-        description: data.description,
-        isIcon: data.isIcon,
+      }
+    : {
+        name,
+        description,
+        isIcon: false as const,
+        logo: data.logo ? logoMap[data.logo] : undefined,
       };
-    }
-    const logoMap = {
-      "git-logo.svg": gitLogo,
-      "hyprland-community-logo.png": hyprlandCommunityLogo,
-      "hyprland-logo.png": hyprlandLogo,
-      "manic-systems-logo.png": manicSystemsLogo,
-      "nix-community-logo.png": nixCommunityLogo,
-      "nixos-logo.svg": nixosLogo,
-      "snug-logo.png": snugLogo,
-    };
-    const logoSrc = logoMap[data.logo] || "";
-    return {
-      id: entry.id,
-      logo: logoSrc,
-      name: data.name,
-      description: data.description,
-      isIcon: data.isIcon,
-    };
-  }),
-);
+});
 
 const contactOptions = [
   {
@@ -240,10 +227,10 @@ const skillCategories = [
               <div class="affiliation-card">
                 <div class="affiliation-logo">
                   {affiliation.isIcon ? (
-                    <Icon name={affiliation.logo as string} />
+                    <Icon name={affiliation.logo} />
                   ) : affiliation.logo ? (
                     <Image
-                      src={affiliation.logo as string}
+                      src={affiliation.logo}
                       alt={`${affiliation.name} Logo`}
                       width={48}
                       height={48}
