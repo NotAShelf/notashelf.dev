@@ -1,13 +1,12 @@
-/** @vitest-environment happy-dom */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import PageUtils from "../scripts/page-utils";
+import { initializePageAnimations } from "../scripts/page-utils";
 
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
-describe("PageUtils", () => {
+describe("page animations", () => {
   it("reveals intersecting fade elements once, leaving other elements hidden", () => {
     const visible = document.createElement("div");
     visible.className = "fade-in";
@@ -18,7 +17,6 @@ describe("PageUtils", () => {
     const observer = {
       observe: vi.fn(),
       unobserve: vi.fn(),
-      disconnect: vi.fn(),
     };
     let onIntersect: IntersectionObserverCallback | undefined;
     vi.stubGlobal(
@@ -26,7 +24,6 @@ describe("PageUtils", () => {
       class {
         observe = observer.observe;
         unobserve = observer.unobserve;
-        disconnect = observer.disconnect;
 
         constructor(callback: IntersectionObserverCallback) {
           onIntersect = callback;
@@ -34,7 +31,7 @@ describe("PageUtils", () => {
       },
     );
 
-    PageUtils.initFadeElements();
+    initializePageAnimations(document);
     expect(observer.observe).toHaveBeenCalledWith(visible);
     expect(observer.observe).toHaveBeenCalledWith(hidden);
     if (!onIntersect) throw new Error("Missing intersection callback");
@@ -56,25 +53,13 @@ describe("PageUtils", () => {
     expect(observer.unobserve).not.toHaveBeenCalledWith(hidden);
   });
 
-  it("activates the scroll arrow after DOMContentLoaded", () => {
+  it("activates the scroll arrow when present", () => {
     const arrow = document.createElement("div");
     arrow.className = "scroll-arrow";
     document.body.appendChild(arrow);
-    vi.spyOn(document, "readyState", "get").mockReturnValue("loading");
 
-    PageUtils.init();
-    expect(arrow.classList.contains("animate")).toBe(false);
-    document.dispatchEvent(new Event("DOMContentLoaded"));
-    expect(arrow.classList.contains("animate")).toBe(true);
-  });
+    initializePageAnimations(document);
 
-  it("activates the scroll arrow immediately after DOMContentLoaded", () => {
-    const arrow = document.createElement("div");
-    arrow.className = "scroll-arrow";
-    document.body.appendChild(arrow);
-    vi.spyOn(document, "readyState", "get").mockReturnValue("complete");
-
-    PageUtils.init();
     expect(arrow.classList.contains("animate")).toBe(true);
   });
 });

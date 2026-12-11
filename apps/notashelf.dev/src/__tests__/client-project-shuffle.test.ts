@@ -1,98 +1,39 @@
-/**
- * @vitest-environment happy-dom
- */
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { sampleProjectCards } from "../components/sample-project-cards";
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import ProjectShuffle from "../scripts/utils/project-shuffle";
-
-function addCards(container: Element, count: number) {
-  for (let i = 0; i < count; i++) {
-    const card = document.createElement("div");
-    card.className = "project-card pre-shuffle-hide";
-    card.dataset.index = String(i);
-    container.appendChild(card);
-  }
+function projectGrid(poolSize: number, count: number) {
+  const grid = document.createElement("div");
+  grid.dataset.shuffleCount = String(count);
+  grid.className = "projects-grid pre-shuffle-hide-grid";
+  const cards = Array.from({ length: poolSize }, () =>
+    document.createElement("article"),
+  );
+  grid.append(...cards);
+  return { grid, cards };
 }
 
-describe("ProjectShuffle", () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-    document.body.innerHTML = "";
-    window.history.replaceState({}, "", "/");
-  });
+afterEach(() => vi.restoreAllMocks());
 
-  afterEach(() => vi.useRealTimers());
+describe("sampled project grid", () => {
+  it("keeps a random subset of the original cards and reveals the grid", () => {
+    const { grid, cards } = projectGrid(4, 3);
+    vi.spyOn(Math, "random").mockReturnValue(0);
 
-  it("shows three shuffled cards on the homepage featured grid", () => {
-    const section = document.createElement("section");
-    section.dataset.shuffleCount = "3";
+    sampleProjectCards(grid);
 
-    const grid = document.createElement("div");
-    grid.className = "projects-grid pre-shuffle-hide-grid";
-    addCards(grid, 8);
-    section.appendChild(grid);
-    document.body.appendChild(section);
-
-    new ProjectShuffle().setupClientSideShuffling();
-    vi.runAllTimers();
-
-    expect(grid.children).toHaveLength(3);
-    const selected = Array.from(
-      grid.children,
-      (card) => (card as HTMLElement).dataset.index,
-    );
-    expect(new Set(selected).size).toBe(3);
-    expect(
-      selected.every((index) => Number(index) >= 0 && Number(index) < 8),
-    ).toBe(true);
+    const selected = new Set(grid.children);
+    expect(selected.size).toBe(3);
+    expect(cards.filter((card) => selected.has(card))).toHaveLength(3);
+    expect(selected.has(cards[3])).toBe(true);
     expect(grid.classList.contains("pre-shuffle-hide-grid")).toBe(false);
-    expect(
-      Array.from(grid.children).every(
-        (child) => !child.classList.contains("pre-shuffle-hide"),
-      ),
-    ).toBe(true);
   });
 
-  it("shows five shuffled cards on the about page recent layout", () => {
-    window.history.replaceState({}, "", "/about");
+  it("reveals a short pool without dropping or rearranging its cards", () => {
+    const { grid, cards } = projectGrid(2, 5);
 
-    const section = document.createElement("section");
-    section.id = "projects-display";
-    section.dataset.shuffleCount = "5";
-    const container = document.createElement("div");
-    container.className = "projects-grid pre-shuffle-hide-grid";
-    addCards(container, 8);
-    section.appendChild(container);
-    document.body.appendChild(section);
+    sampleProjectCards(grid);
 
-    new ProjectShuffle().setupClientSideShuffling();
-    vi.runAllTimers();
-
-    const selected = Array.from(container.children);
-    expect(selected).toHaveLength(5);
-    expect(
-      new Set(selected.map((card) => (card as HTMLElement).dataset.index)).size,
-    ).toBe(5);
-    expect(
-      selected.every((card) => !card.classList.contains("pre-shuffle-hide")),
-    ).toBe(true);
-    expect(container.classList.contains("pre-shuffle-hide-grid")).toBe(false);
-  });
-
-  it("reveals every card when the pool is smaller than the requested count", () => {
-    const section = document.createElement("section");
-    section.dataset.shuffleCount = "5";
-    const grid = document.createElement("div");
-    grid.className = "projects-grid pre-shuffle-hide-grid";
-    addCards(grid, 2);
-    section.appendChild(grid);
-    document.body.appendChild(section);
-
-    new ProjectShuffle().setupClientSideShuffling();
-    vi.runAllTimers();
-
-    expect(grid.children).toHaveLength(2);
-    expect(grid.querySelector(".pre-shuffle-hide")).toBeNull();
+    expect([...grid.children]).toEqual(cards);
     expect(grid.classList.contains("pre-shuffle-hide-grid")).toBe(false);
   });
 });

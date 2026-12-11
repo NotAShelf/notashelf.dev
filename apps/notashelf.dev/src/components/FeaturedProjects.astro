@@ -1,5 +1,4 @@
 ---
-import type { ProjectEntry } from "@lib/types";
 import { Icon } from "astro-icon/components";
 import { getCollection } from "astro:content";
 import ProjectCard from "./ProjectCard.astro";
@@ -10,54 +9,28 @@ interface Props {
 }
 
 const { mode, title } = Astro.props;
-const shuffleCount = mode === "featured" ? 3 : 5;
-
-// Get all projects
-const allProjects = (await getCollection("projects")) as ProjectEntry[];
-const featurableProjects = allProjects.filter(
-  (project) => project.data.featurable,
+const recent = mode === "recent";
+const shuffleCount = recent ? 5 : 3;
+const displayProjects = (
+  await getCollection(
+    "projects",
+    ({ data }) => data.featurable && (!recent || data.active),
+  )
+).sort(
+  (a, b) =>
+    Number(b.data.active) - Number(a.data.active) || a.id.localeCompare(b.id),
 );
-const activeProjects = featurableProjects.filter(
-  (project) => project.data.active,
-);
-const inactiveProjects = featurableProjects.filter(
-  (project) => !project.data.active,
-);
-
-// Select projects based on mode
-let displayProjects: ProjectEntry[];
-
-if (mode === "featured") {
-  // For featured mode: Get ALL projects available for client-side selection
-  // The client will pick 3 random ones from this larger pool
-  // Use deterministic sorting by id for consistent build output
-  const sortedActive = activeProjects.sort((a, b) => a.id.localeCompare(b.id));
-  const sortedInactive = inactiveProjects.sort((a, b) =>
-    a.id.localeCompare(b.id),
-  );
-
-  // Provide all projects to client for random selection
-  // Client will pick 3 from this pool and hide the rest
-  displayProjects = [...sortedActive, ...sortedInactive];
-} else {
-  // For recent mode: Get ALL active projects for client-side selection
-  // The client will pick 5 random ones from this larger pool
-  displayProjects = activeProjects.sort((a, b) => a.id.localeCompare(b.id));
-}
 ---
 
-<section
-  id="projects-display"
-  class="projects-display fade-in"
-  data-shuffle-count={shuffleCount}
->
+<section id="projects-display" class="projects-display fade-in">
   <h2 class="section-title">{title}</h2>
 
   <div
+    data-shuffle-count={shuffleCount}
     class:list={[
       "projects-grid",
       "pre-shuffle-hide-grid",
-      { "recent-projects": mode === "recent" },
+      { "recent-projects": recent },
     ]}
   >
     {/* Without JavaScript, the first few projects stand in for the random pick. */}
@@ -85,9 +58,11 @@ if (mode === "featured") {
 </section>
 
 <script>
-  import { projectShuffle } from "../scripts/utils/project-shuffle";
+  import { sampleProjectCards } from "./sample-project-cards";
 
-  projectShuffle.setupClientSideShuffling();
+  document
+    .querySelectorAll<HTMLElement>("[data-shuffle-count]")
+    .forEach(sampleProjectCards);
 </script>
 
 <style lang="scss">
@@ -153,14 +128,9 @@ if (mode === "featured") {
     }
   }
 
-  .pre-shuffle-hide {
-    display: none !important;
-  }
-
-  :global(.js) .pre-shuffle-hide-grid {
-    visibility: hidden !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
+  .pre-shuffle-hide-grid > :global(.pre-shuffle-hide),
+  :global(.js) .pre-shuffle-hide-grid > :global(.project-card) {
+    display: none;
   }
 
   .see-all {

@@ -101,15 +101,10 @@ const {
       <Footer />
     </div>
 
-    <!-- Load page utilities asynchronously -->
     <script>
-      document.addEventListener("DOMContentLoaded", async () => {
-        try {
-          await import("../scripts/page-utils.ts");
-        } catch (error) {
-          console.warn("Failed to load page utilities:", error);
-        }
-      });
+      import { initializePageAnimations } from "../scripts/page-utils";
+
+      initializePageAnimations(document);
     </script>
   </body>
 </html>
@@ -117,7 +112,6 @@ const {
 <style lang="scss" is:global>
   @use "../styles/global" as *;
 
-  // Base container mixin to reduce duplication
   %base-container {
     width: $content-width;
     max-width: 100%;
