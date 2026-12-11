@@ -12,8 +12,8 @@ interface Props extends PostSearchIndex {
 
 <BaseLayout title="Blog Posts" description="Collection of blog posts">
   <PostSearch {...Astro.props} client:load>
-    <a href={ARCHIVE_PATH} class="archive-link" slot="archive-link">
-      <Icon name="box-archive" /> View Archive
+    <a href={ARCHIVE_PATH} class="post-list-action" slot="archive-link">
+      <Icon name="box-archive" aria-hidden="true" /> View Archive
     </a>
   </PostSearch>
 </BaseLayout>

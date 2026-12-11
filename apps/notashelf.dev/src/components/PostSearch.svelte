@@ -75,7 +75,7 @@
   });
 
   const isFiltering = $derived(
-    isViewingAll || !!searchQuery.trim() || !!activeTag || isRecentlyUpdated,
+    !!searchQuery.trim() || !!activeTag || isRecentlyUpdated,
   );
   const dynTotalPages = $derived(
     Math.max(1, Math.ceil(allPosts.length / POSTS_PER_PAGE)),
@@ -87,8 +87,12 @@
       clampedPage * POSTS_PER_PAGE,
     ),
   );
-  const displayPosts = $derived(isFiltering ? filteredPosts : dynPagedPosts);
-  const showPagination = $derived(!isFiltering && dynTotalPages > 1);
+  const displayPosts = $derived(
+    isViewingAll || isFiltering ? filteredPosts : dynPagedPosts,
+  );
+  const showPagination = $derived(
+    !isViewingAll && !isFiltering && dynTotalPages > 1,
+  );
 
   const startPage = $derived.by(() => {
     let s = Math.max(1, clampedPage - Math.floor(DISPLAYED_PAGES / 2));
@@ -183,12 +187,7 @@
   <h1 class="page-title">Blog Posts</h1>
   <div class="header-actions">
     {@render archiveLink?.()}
-    <button
-      class={["view-toggle js-only", { active: isViewingAll }]}
-      onclick={toggleViewAll}
-      title="Toggle view mode"
-      aria-label="Toggle between paginated and all posts view"
-    >
+    <button type="button" class="post-list-action js-only" onclick={toggleViewAll}>
       {#if isViewingAll}
         <svg
           class="icon"
@@ -307,6 +306,18 @@
     </div>
   </div>
 </div>
+
+<p class="posts-status" role="status">
+  {#if isFiltering}
+    Showing {displayPosts.length} matching
+    {displayPosts.length === 1 ? "post" : "posts"}
+  {:else if isViewingAll || !showPagination}
+    Showing all {displayPosts.length}
+    {displayPosts.length === 1 ? "post" : "posts"}
+  {:else}
+    Page {clampedPage} of {dynTotalPages}
+  {/if}
+</p>
 
 {#if displayPosts.length === 0}
   <div class="no-results">
@@ -451,7 +462,9 @@
   .posts-header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
     padding-top: 2rem;
     margin-bottom: 1.5rem;
   }
@@ -464,36 +477,25 @@
 
   .header-actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
   }
 
-
-  .view-toggle {
-    display: flex;
+  .header-actions :global(.post-list-action) {
+    @include vars.button-base;
+    display: inline-flex;
     align-items: center;
     gap: 0.5rem;
     font-size: 0.9rem;
-    color: color.scale(vars.$secondary, $lightness: -20%);
-    background-color: vars.$button-bg;
-    padding: 0.4rem 0.8rem;
-    border-radius: 4px;
-    border: none;
-    cursor: pointer;
-    font-family: inherit;
-    transition: all 0.2s ease;
+    line-height: 1.5;
 
-    &:hover {
-      background-color: vars.$button-bg-hover;
-      color: vars.$secondary;
+    &:focus-visible {
+      outline: 2px solid vars.$hover-color;
+      outline-offset: 3px;
     }
 
-    &.active {
-      background-color: vars.$button-bg;
-      color: vars.$secondary;
-    }
-
-    .icon {
+    :global(svg) {
       width: 0.9rem;
       height: 0.9rem;
     }
@@ -502,6 +504,12 @@
   .search-noscript {
     color: vars.$text-subtle;
     font-size: 0.9rem;
+  }
+
+  .posts-status {
+    margin: 0 0 0.5rem;
+    color: vars.$text-subtle;
+    font-size: 0.85rem;
   }
 
   .filters-container {

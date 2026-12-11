@@ -72,21 +72,25 @@ const affiliations = sortedAffiliationsEntries.map(({ data }) => {
 const contactOptions = [
   {
     label: "Email",
+    icon: "envelope",
     text: "raf@notashelf.dev",
     href: "mailto:raf@notashelf.dev",
   },
   {
     label: "Discord",
+    icon: "discord",
     text: "@notashelf",
     href: "https://discord.com/users/419880181101232129",
   },
   {
     label: "Matrix",
+    icon: "user-group",
     text: "@raf:notashelf.dev",
     href: "https://matrix.to/#/@raf:notashelf.dev",
   },
   {
     label: "Twitter",
+    icon: "twitter",
     text: "@NotAShelf",
     href: "https://twitter.com/NotAShelf",
   },
@@ -269,9 +273,11 @@ const skillCategories = [
             through any of the following channels:
           </p>
           <dl class="contact-options">
-            {contactOptions.map(({ label, text, href }) => (
-              <div>
-                <dt>{label}</dt>
+            {contactOptions.map(({ label, icon, text, href }) => (
+              <div class="contact-card">
+                <dt>
+                  <Icon name={icon} aria-hidden="true" /> {label}
+                </dt>
                 <dd>
                   <a
                     href={href}
@@ -734,30 +740,46 @@ const skillCategories = [
 
   .contact-directory {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
     align-items: start;
     gap: 2rem;
 
     p {
-      max-width: 26ch;
+      max-width: 30ch;
       margin: 0;
     }
   }
 
   .contact-options {
+    display: grid;
+    gap: 0.65rem;
     margin: 0;
 
-    > div {
-      display: grid;
-      grid-template-columns: 5em minmax(0, 1fr);
-      align-items: baseline;
-      gap: 0.75rem;
-      border-top: 1px solid $border-medium;
-      font-size: 0.9rem;
+    @media (min-width: 900px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+  }
+
+  .contact-card {
+    padding: 0.65rem 0.85rem 0;
+    background-color: $card-bg;
+    border: 1px solid $border-medium;
+    border-radius: $radius-lg;
 
     dt {
-      color: $text-subtle;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: $secondary;
+      font-weight: 600;
+      font-size: 0.9rem;
+
+      svg {
+        flex: none;
+        width: 1rem;
+        height: 1rem;
+        color: $hover-color;
+      }
     }
 
     dd {
@@ -769,6 +791,7 @@ const skillCategories = [
   .contact-options :global(.contact-option a) {
     color: $secondary;
     font-family: $font-family-pre;
+    font-size: 0.85rem;
     overflow-wrap: anywhere;
     text-decoration: underline;
     text-decoration-color: $text-subtle;
@@ -785,7 +808,7 @@ const skillCategories = [
   .contact-options :global(.contact-option a) {
     display: block;
     min-height: 44px;
-    padding-block: 0.65rem;
+    padding-block: 0.45rem;
   }
 
   @media (max-width: 600px) {
