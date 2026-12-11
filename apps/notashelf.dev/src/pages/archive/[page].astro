@@ -1,12 +1,13 @@
 ---
 import ArchivePage from "@components/ArchivePage.astro";
 import { getArchivePage, getArchivedPosts } from "@lib/postUtils";
+import type { InferGetStaticPropsType } from "astro";
 
 export async function getStaticPaths() {
   const archivedPosts = await getArchivedPosts();
   const { totalPages } = getArchivePage(archivedPosts, 1);
 
-  return Array.from({ length: Math.max(0, totalPages - 1) }).map((_, i) => {
+  return Array.from({ length: totalPages - 1 }, (_, i) => {
     const page = i + 2;
     return {
       params: { page: String(page) },
@@ -15,7 +16,7 @@ export async function getStaticPaths() {
   });
 }
 
-const page = Astro.props;
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 ---
 
-<ArchivePage {...page} />
+<ArchivePage {...Astro.props} />

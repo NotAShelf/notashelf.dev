@@ -1,0 +1,19 @@
+---
+import PostSearch from "@components/PostSearch.svelte";
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { ARCHIVE_PATH } from "@lib/postConstants";
+import type { PostSearchIndex } from "@lib/postUtils";
+import { Icon } from "astro-icon/components";
+
+interface Props extends PostSearchIndex {
+  currentPage: number;
+}
+---
+
+<BaseLayout title="Blog Posts" description="Collection of blog posts">
+  <PostSearch {...Astro.props} client:load>
+    <a href={ARCHIVE_PATH} class="archive-link" slot="archive-link">
+      <Icon name="box-archive" /> View Archive
+    </a>
+  </PostSearch>
+</BaseLayout>

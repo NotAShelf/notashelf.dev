@@ -1,9 +1,11 @@
 ---
-import type { PostWithReadingTime } from "@lib/types";
+import { getPostPath, type PostEntry } from "@lib/postUtils";
+
+type SpotlightPost = PostEntry & { readingTime: number };
 
 interface Props {
-  spotlightPost: PostWithReadingTime | null;
-  sidePosts: PostWithReadingTime[];
+  spotlightPost: SpotlightPost;
+  sidePosts: [SpotlightPost, SpotlightPost];
 }
 
 const { spotlightPost, sidePosts } = Astro.props;
@@ -18,36 +20,34 @@ const formatDate = (date: Date) => {
 ---
 
 <div class="featured-content">
-  {spotlightPost && (
-    <a href={`/posts/${spotlightPost.id}`} class="spotlight-post">
-      <div class="spotlight-content">
-        <div class="content-header">
-          <h3>{spotlightPost.data.title}</h3>
-          <div class="post-meta">
-            <time datetime={spotlightPost.data.date.toISOString()}>
-              {formatDate(spotlightPost.data.date)}
-            </time>
-            <span class="reading-time">
-              {spotlightPost.readingTime} min read
-            </span>
-          </div>
-        </div>
-
-        <div class="content-body">
-          {spotlightPost.data.description ? (
-            <p>{spotlightPost.data.description}</p>
-          ) : (
-            <div class="spacer" />
-          )}
+  <a href={getPostPath(spotlightPost)} class="spotlight-post">
+    <div class="spotlight-content">
+      <div class="content-header">
+        <h3>{spotlightPost.data.title}</h3>
+        <div class="post-meta">
+          <time datetime={spotlightPost.data.date.toISOString()}>
+            {formatDate(spotlightPost.data.date)}
+          </time>
+          <span class="reading-time">
+            {spotlightPost.readingTime} min read
+          </span>
         </div>
       </div>
-    </a>
-  )}
+
+      <div class="content-body">
+        {spotlightPost.data.description ? (
+          <p>{spotlightPost.data.description}</p>
+        ) : (
+          <div class="spacer" />
+        )}
+      </div>
+    </div>
+  </a>
 
   <div class="posts-side">
     {sidePosts.map((post, index) => (
       <a
-        href={`/posts/${post.id}`}
+        href={getPostPath(post)}
         class={`side-post ${index === 0 ? "first" : "second"}`}
       >
         <h3>{post.data.title}</h3>

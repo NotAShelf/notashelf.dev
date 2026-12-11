@@ -4,36 +4,14 @@ import PostSpotlight from "@components/PostSpotlight.astro";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import { Icon } from "astro-icon/components";
 import { Image } from "astro:assets";
-import { getCollection } from "astro:content";
+import { getPublishedPosts, getReadingTime } from "@lib/postUtils";
 import Avatar from "../images/notashelf-pfp.png";
 
-// Get latest posts for featured section
-const allPosts = await getCollection("posts");
-const sortedPosts = allPosts
-  .filter((post) => !post.data.draft)
-  .sort(
-    (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime(),
-  )
-  .slice(0, 6);
-
-// Calculate reading time and create properly typed objects
-const featuredPosts = sortedPosts.map((post) => {
-  const wordCount = post.body ? post.body.split(/\s+/g).length : 0;
-  return {
-    ...post,
-    readingTime: Math.max(1, Math.ceil(wordCount / 200)),
-  };
-});
-
-// Deterministic selection for server-side rendering
-let spotlightPost = null;
-let sidePosts: typeof featuredPosts = [];
-
-if (featuredPosts.length >= 3) {
-  // Only render PostSpotlight if we have at least 3 posts (1 spotlight + 2 side posts)
-  spotlightPost = featuredPosts[0];
-  sidePosts = featuredPosts.slice(1, 3);
-}
+const [spotlightPost, firstSidePost, secondSidePost] = (
+  await getPublishedPosts()
+)
+  .slice(0, 3)
+  .map((post) => ({ ...post, readingTime: getReadingTime(post.body) }));
 ---
 
 <BaseLayout
@@ -88,11 +66,14 @@ if (featuredPosts.length >= 3) {
     </div>
   </section>
 
-  {spotlightPost && sidePosts.length >= 2 && (
+  {spotlightPost && firstSidePost && secondSidePost && (
     <section id="latest-notes" class="latest-notes fade-in">
       <h2 class="section-title">Latest Notes</h2>
 
-      <PostSpotlight spotlightPost={spotlightPost} sidePosts={sidePosts} />
+      <PostSpotlight
+        spotlightPost={spotlightPost}
+        sidePosts={[firstSidePost, secondSidePost]}
+      />
 
       <div class="see-all">
         <a href="/posts" class="see-all-link">

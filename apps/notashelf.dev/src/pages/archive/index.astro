@@ -2,8 +2,7 @@
 import ArchivePage from "@components/ArchivePage.astro";
 import { getArchivePage, getArchivedPosts } from "@lib/postUtils";
 
-const currentPage = 1;
-const page = getArchivePage(await getArchivedPosts(), currentPage);
+const page = getArchivePage(await getArchivedPosts(), 1);
 ---
 
 <ArchivePage {...page} />

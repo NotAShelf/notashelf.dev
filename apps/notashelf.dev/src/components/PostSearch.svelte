@@ -1,39 +1,22 @@
 <script lang="ts">
   import { onMount, type Snippet } from "svelte";
-  import { POSTS_PER_PAGE } from "@lib/postConstants";
+  import { POSTS_PATH, POSTS_PER_PAGE } from "@lib/postConstants";
+  import type { PostSearchIndex } from "@lib/postUtils";
   import {
     clearPostSearchState,
     loadPostSearchState,
+    pushPostPage,
     savePostSearchState,
+    watchPostPage,
   } from "@scripts/utils/post-search";
 
-  export interface PostData {
-    id: string;
-    title: string;
-    description?: string;
-    keywords: string[];
-    date: string;
-    updated?: string;
-    hasSignificantUpdate: boolean;
-  }
-
-  interface Props {
-    allPosts: PostData[];
+  interface Props extends PostSearchIndex {
     currentPage: number;
-    baseUrl: string;
-    allTags: string[];
-    pageTitle?: string;
     "archive-link"?: Snippet;
   }
 
-  let {
-    allPosts,
-    currentPage,
-    baseUrl,
-    allTags,
-    pageTitle = "Blog Posts",
-    "archive-link": archiveLink,
-  }: Props = $props();
+  let { allPosts, currentPage, allTags, "archive-link": archiveLink }: Props =
+    $props();
 
   const DISPLAYED_PAGES = 5;
 
@@ -52,6 +35,13 @@
     activeTag = state.activeTag;
     isViewingAll = state.viewAll;
     isRecentlyUpdated = state.recentlyUpdated;
+    const unwatchPage = watchPostPage((page) => {
+      localPage = page;
+    });
+    return () => {
+      unwatchPage();
+      clearTimeout(debounceTimer);
+    };
   });
 
   function saveState() {
@@ -114,6 +104,7 @@
   );
 
   function handleSearchInput() {
+    // Results update immediately; defer switching the view mode and saving it.
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => {
       if (searchQuery.trim() && !isViewingAll) isViewingAll = true;
@@ -123,11 +114,13 @@
 
   function handleSearchSubmit(e: SubmitEvent) {
     e.preventDefault();
+    clearTimeout(debounceTimer);
     if (searchQuery.trim() && !isViewingAll) isViewingAll = true;
     saveState();
   }
 
   function clearSearch() {
+    clearTimeout(debounceTimer);
     searchQuery = "";
     saveState();
   }
@@ -154,6 +147,7 @@
   }
 
   function resetFilters() {
+    clearTimeout(debounceTimer);
     searchQuery = "";
     activeTag = "";
     isRecentlyUpdated = false;
@@ -170,7 +164,7 @@
   }
 
   function pageUrl(page: number): string {
-    return page === 1 ? baseUrl : `${baseUrl}/${page}`;
+    return page === 1 ? POSTS_PATH : `${POSTS_PATH}/${page}`;
   }
 
   // Paginates in place; without JavaScript the links load the static pages.
@@ -178,14 +172,15 @@
     // Leave "open in new tab" and similar to the browser.
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
+    if (page < 1 || page > dynTotalPages || page === clampedPage) return;
+    pushPostPage(page);
     localPage = page;
-    history.pushState({ page }, "", pageUrl(page));
     saveState();
   }
 </script>
 
 <div class="posts-header">
-  <h1 class="page-title">{pageTitle}</h1>
+  <h1 class="page-title">Blog Posts</h1>
   <div class="header-actions">
     {@render archiveLink?.()}
     <button
@@ -332,9 +327,9 @@
   </div>
 {:else}
   <ul class="post-list">
-    {#each displayPosts as post (post.id)}
+    {#each displayPosts as post (post.href)}
       <li class="post-dropdown-item">
-        <a href={`/posts/${post.id}`} class="dropdown-link">
+        <a href={post.href} class="dropdown-link">
           <div class="card-content">
             <h2 class="card-title">{post.title}</h2>
             {#if post.keywords.length > 0}

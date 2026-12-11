@@ -1,25 +1,15 @@
 ---
-import PostLayout from "@layouts/PostLayout.astro";
-import { convertPostDates, getActivePostStaticPaths } from "@lib/postUtils";
-import type { PostEntry } from "@lib/types";
-import { render } from "astro:content";
+import PostDetail from "@components/PostDetail.astro";
+import { POSTS_PATH } from "@lib/postConstants";
+import { getPostStaticPaths } from "@lib/postUtils";
+import type { InferGetStaticPropsType } from "astro";
 
 export const prerender = true;
 export async function getStaticPaths() {
-  return getActivePostStaticPaths();
+  return getPostStaticPaths(POSTS_PATH);
 }
 
-const { entry } = Astro.props as { entry: PostEntry };
-const { Content } = await render(entry);
-const convertedData = convertPostDates(entry.data, { throwOnError: false });
-// Fall back to raw data with stringified dates if conversion fails
-const frontmatter = convertedData || {
-  ...entry.data,
-  date: entry.data.date?.toString() || new Date().toISOString(),
-  updated: entry.data.updated?.toString(),
-};
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 ---
 
-<PostLayout frontmatter={frontmatter} sourcePath={entry.filePath}>
-  <Content />
-</PostLayout>
+<PostDetail {...Astro.props} />

@@ -1,82 +1,49 @@
 ---
 import PostToc from "@components/PostToc.svelte";
 import BaseLayout from "@layouts/BaseLayout.astro";
-import { isSignificantUpdate } from "@lib/postUtils";
+import { POSTS_PATH } from "@lib/postConstants";
+import {
+  getReadingTime,
+  getSignificantUpdate,
+  type PostEntry,
+} from "@lib/postUtils";
 import { Icon } from "astro-icon/components";
 import { decode } from "he";
 
-export interface Props {
-  frontmatter: {
-    title: string;
-    description?: string;
-    date?: string;
-    updated?: string;
-    keywords?: string[];
-  };
+interface Props {
+  frontmatter: PostEntry["data"];
   sourcePath?: string;
 }
 
 const { frontmatter, sourcePath } = Astro.props;
-const { title, description, date, updated, keywords = [] } = frontmatter;
+const { title, description, date, updated, keywords } = frontmatter;
+const dateIso = date.toISOString();
+const significantUpdate = getSignificantUpdate(date, updated);
+const dateFormat: Intl.DateTimeFormatOptions = {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+};
 
-// Format date if it exists
-const formattedDate = date
-  ? new Date(date).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    })
-  : null;
-
-// Format updated date if it exists
-const formattedUpdatedDate = updated
-  ? new Date(updated).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    })
-  : null;
-
-// Check if update is significant
-const hasSignificantUpdate =
-  date && updated
-    ? isSignificantUpdate(new Date(date), new Date(updated))
-    : false;
-
-// Calculate reading time based on content
 const content = await Astro.slots.render("default");
-const wordCount = content.split(/\s+/g).length;
-const readingTime = Math.max(1, Math.ceil(wordCount / 200)); // 200 words per minute
+const readingTime = getReadingTime(content);
 
-// Extract headings with their IDs
 const headingRegex = /<h([2-3])[^>]*id="([^"]*)"[^>]*>(.*?)<\/h\1>/g;
-function decodeHtmlEntities(str: string): string {
-  return decode(str || "");
-}
 
 const headings = Array.from(content.matchAll(headingRegex), (match) => ({
   level: parseInt(match[1]),
   id: match[2],
-  text: decodeHtmlEntities(match[3].replace(/<[^>]*>/g, "")),
+  text: decode(match[3].replace(/<[^>]*>/g, "")),
 }));
 
 // Show TOC only if there are enough headings. We can generally assume
 // that a TOC is not necessary if there aren't *that many headings.
 const showToc = headings.length >= 2;
 
-// Get current URL to determine slug
-const currentPath = Astro.url.pathname;
-const slug = currentPath.split("/").filter(Boolean).pop();
-
-// Determine file extension (.md or .mdx)
+const slug = Astro.url.pathname.split("/").filter(Boolean).pop();
 const fileExtension = slug?.endsWith(".mdx") ? "mdx" : "md";
-
-// Get git revision from environment variable
-// or default to main
 const gitRevision = import.meta.env.GIT_REV || "main";
 
-// Get post sources from environment variable
-// or default to the site source
 const postSrc =
   import.meta.env.SITE_SRC || "https://github.com/notashelf/notashelf.dev";
 
@@ -90,7 +57,7 @@ const sourceHref = `${postSrc}/blob/${gitRevision}/${
   title={`${title} | Blog`}
   description={description}
   keywords={keywords}
-  date={date}
+  date={dateIso}
   showBackgroundGrid={false}
 >
   <div
@@ -124,14 +91,14 @@ const sourceHref = `${postSrc}/blob/${gitRevision}/${
 
     <div class="post-meta">
       <div class="meta-left">
-        {formattedDate && (
-          <time datetime={date || ""}>
-            <Icon name="calendar" /> Published {formattedDate}
-          </time>
-        )}
-        {hasSignificantUpdate && formattedUpdatedDate && (
-          <time datetime={updated || ""} class="updated-date">
-            <Icon name="calendar" /> Updated {formattedUpdatedDate}
+        <time datetime={dateIso}>
+          <Icon name="calendar" /> Published
+          {date.toLocaleDateString("en-US", dateFormat)}
+        </time>
+        {significantUpdate && (
+          <time datetime={significantUpdate.toISOString()} class="updated-date">
+            <Icon name="calendar" /> Updated{" "}
+            {significantUpdate.toLocaleDateString("en-US", dateFormat)}
           </time>
         )}
         <span class="reading-time">
@@ -177,7 +144,7 @@ const sourceHref = `${postSrc}/blob/${gitRevision}/${
     </div>
 
     <div class="post-footer">
-      <a href="/posts" class="back-to-posts">
+      <a href={POSTS_PATH} class="back-to-posts">
         <Icon name="arrow-left" /> Back to all posts
       </a>
     </div>
@@ -185,7 +152,7 @@ const sourceHref = `${postSrc}/blob/${gitRevision}/${
 </BaseLayout>
 
 <script>
-  import "../scripts/post-enhancements.ts";
+  import "../scripts/post-enhancements";
 
   const bar = document.getElementById("reading-progress");
   if (bar) {

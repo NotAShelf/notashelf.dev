@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
-import type { PostEntry } from "@lib/types";
+import { ARCHIVE_PATH, POSTS_PATH } from "@lib/postConstants";
+import type { PostEntry } from "@lib/postUtils";
 import { Icon } from "astro-icon/components";
 import ArchivePostList from "./ArchivePostList.astro";
 import Pagination from "./Pagination.astro";
@@ -18,7 +19,7 @@ const title = currentPage === 1 ? "Archive" : `Archive | Page ${currentPage}`;
 <BaseLayout title={title} description="Archive of outdated blog posts">
   <div class="posts-header">
     <h1 class="page-title">Archive</h1>
-    <a href="/posts" class="posts-link">
+    <a href={POSTS_PATH} class="posts-link">
       <Icon name="box-archive" /> Back to Posts
     </a>
   </div>
@@ -34,7 +35,7 @@ const title = currentPage === 1 ? "Archive" : `Archive | Page ${currentPage}`;
     <Pagination
       currentPage={currentPage}
       totalPages={totalPages}
-      baseUrl="/archive"
+      baseUrl={ARCHIVE_PATH}
     />
   )}
 </BaseLayout>

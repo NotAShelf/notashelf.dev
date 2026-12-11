@@ -1,6 +1,5 @@
 import rss from "@astrojs/rss";
-import { getCollection } from "astro:content";
-import type { CollectionEntry } from "astro:content";
+import { getPostPath, getPublishedPosts } from "@lib/postUtils";
 import { remark } from "remark";
 import remarkRehype from "remark-rehype";
 import rehypeStringify from "rehype-stringify";
@@ -9,7 +8,6 @@ import remarkGfm from "remark-gfm";
 import { compile } from "@mdx-js/mdx";
 import remarkMdx from "remark-mdx";
 
-// Process markdown to HTML
 async function markdownToHtml(content: string): Promise<string> {
   const result = await remark()
     .use(remarkParse)
@@ -21,15 +19,12 @@ async function markdownToHtml(content: string): Promise<string> {
   return result.toString();
 }
 
-// Process MDX to HTML
 async function mdxToHtml(content: string): Promise<string> {
   try {
-    // First attempt to compile MDX to JSX
     await compile(content, {
       remarkPlugins: [remarkGfm, remarkMdx],
     });
 
-    // For RSS, we'll strip MDX components and just use the markdown parts
     const result = await remark()
       .use(remarkParse)
       .use(remarkMdx)
@@ -61,8 +56,7 @@ async function mdxToHtml(content: string): Promise<string> {
   }
 }
 
-// Fix relative URLs in HTML content
-function fixRelativeUrls(htmlContent: string, postUrl: string): string {
+function resolveFragmentLinks(htmlContent: string, postUrl: string): string {
   // RSS readers need fragment-only footnote links resolved against the post URL.
   return htmlContent.replace(
     /(href|src)=("|')#([^"']*)("|')/g,
@@ -82,38 +76,23 @@ export async function GET(): Promise<Response> {
     ? new Date(import.meta.env.BUILD_DATE)
     : new Date();
 
-  const posts: CollectionEntry<"posts">[] = await getCollection("posts");
-  const sortedPosts = posts
-    .filter((post) => !post.data.draft)
-    .sort(
-      (a, b) =>
-        new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf(),
-    );
+  const posts = await getPublishedPosts();
 
   const postItems = await Promise.all(
-    sortedPosts.map(async (post) => {
-      // Decide if the post is MDX based on the file extension
-      // or content type
+    posts.map(async (post) => {
       const isMdx = post.filePath?.endsWith(".mdx") ?? false;
 
-      // Treat post body as a string because RSS rendering works from source text.
-      const postContent = post.body || "";
-      const postUrl = `${site}/${post.data.archived ? "archive" : "posts"}/${post.id}`;
-
-      // Render the post content to HTML using the appropriate
-      // processor
-      let htmlContent = isMdx
+      const postContent = post.body ?? "";
+      const postUrl = `${site}${getPostPath(post)}`;
+      const htmlContent = isMdx
         ? await mdxToHtml(postContent)
         : await markdownToHtml(postContent);
 
-      // Fix relative URLs in the HTML content
-      htmlContent = fixRelativeUrls(htmlContent, postUrl);
-
       return {
         title: post.data.title,
-        pubDate: new Date(post.data.date),
+        pubDate: post.data.date,
         description: post.data.description,
-        content: htmlContent,
+        content: resolveFragmentLinks(htmlContent, postUrl),
         link: postUrl,
         categories: post.data.keywords,
       };

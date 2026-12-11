@@ -1,0 +1,18 @@
+---
+import ArchiveBanner from "@components/ArchiveBanner.astro";
+import PostLayout from "@layouts/PostLayout.astro";
+import type { PostEntry } from "@lib/postUtils";
+import { render } from "astro:content";
+
+interface Props {
+  entry: PostEntry;
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<PostLayout frontmatter={entry.data} sourcePath={entry.filePath}>
+  {entry.data.archived && <ArchiveBanner />}
+  <Content />
+</PostLayout>
