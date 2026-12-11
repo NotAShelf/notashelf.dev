@@ -6,6 +6,6 @@
     "composite": true,
     "noEmit": false
   },
-  "include": ["index.ts"],
+  "include": ["index.ts", "options.ts"],
   "exclude": ["dist", "node_modules"]
 }

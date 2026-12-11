@@ -16,6 +16,7 @@
   "files": [
     "index.ts",
     "index.d.ts",
+    "options.ts",
     "README.md",
     "LICENSE"
   ],

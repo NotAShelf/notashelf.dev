@@ -1,6 +1,5 @@
-import type { AstroIntegration } from "astro";
+import type { AstroIntegration, AstroIntegrationLogger } from "astro";
 import cssnano from "cssnano";
-import type { Options as CSSNanoOptions } from "cssnano";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,40 +7,15 @@ import { glob } from "glob";
 import { parse } from "parse5";
 import type { DefaultTreeAdapterTypes } from "parse5";
 import postcss from "postcss";
-import type { AcceptedPlugin, ProcessOptions } from "postcss";
+import type { AcceptedPlugin } from "postcss";
 import {
   ExtractorResultSets,
   PurgeCSS,
   defaultOptions,
   standardizeSafelist,
 } from "purgecss";
-import type {
-  ExtractorResult,
-  ExtractorResultDetailed,
-  UserDefinedOptions,
-} from "purgecss";
-
-interface PostCSSConfig {
-  plugins?: AcceptedPlugin[];
-  options?: ProcessOptions;
-}
-
-type PurgeOptions = Omit<Partial<UserDefinedOptions>, "extractors"> & {
-  extractors?: {
-    extensions: string[];
-    extractor: (content: string) => ExtractorResult | Promise<ExtractorResult>;
-  }[];
-};
-
-interface PurgeCSSIntegrationOptions {
-  purgeCSS?: PurgeOptions;
-  cssnano?: boolean | CSSNanoOptions;
-  postcss?: PostCSSConfig;
-  safelist?: string[];
-  blocklist?: string[];
-  keyframes?: boolean;
-  fontFace?: boolean;
-}
+import type { ExtractorResultDetailed } from "purgecss";
+import type { PurgeCSSIntegrationOptions, PurgeOptions } from "./options.js";
 
 const batchSize = 4;
 
@@ -83,6 +57,45 @@ function extractHTMLSelectors(content: string): ExtractorResultDetailed {
   };
 }
 
+async function extractContentSelectors(
+  distPath: string,
+  contentFiles: string[],
+  extractors: PurgeOptions["extractors"],
+): Promise<ExtractorResultSets> {
+  const getExtractor = (extension: string) =>
+    extractors?.find(({ extensions }) =>
+      extensions.some((suffix) => suffix && extension.endsWith(suffix)),
+    )?.extractor;
+  const extractHTML = getExtractor(".html") ?? extractHTMLSelectors;
+  const extractJS = getExtractor(".js") ?? extractSelectors;
+  const selectors = new ExtractorResultSets([]);
+
+  for (let i = 0; i < contentFiles.length; i += batchSize) {
+    const batch = contentFiles.slice(i, i + batchSize);
+    const contents = await Promise.all(
+      batch.map(async (file) => {
+        try {
+          return await readFile(path.join(distPath, file), "utf8");
+        } catch (error) {
+          throw new Error(`Failed to read ${file}`, { cause: error });
+        }
+      }),
+    );
+
+    for (const [index, file] of batch.entries()) {
+      try {
+        const extractor = file.endsWith(".html") ? extractHTML : extractJS;
+        selectors.merge(await extractor(contents[index]));
+      } catch (error) {
+        throw new Error(`Failed to extract selectors from ${file}`, {
+          cause: error,
+        });
+      }
+    }
+  }
+  return selectors;
+}
+
 function purgeCSSIntegration(
   options: PurgeCSSIntegrationOptions = {},
 ): AstroIntegration {
@@ -105,6 +118,72 @@ function purgeCSSIntegration(
     ...(fontFace !== undefined && { fontFace }),
   };
   let onDemandRoute: string | undefined;
+
+  async function rewriteStylesheets(
+    distPath: string,
+    cssFiles: string[],
+    selectors: ExtractorResultSets,
+    logger: AstroIntegrationLogger,
+  ): Promise<void> {
+    const plugins: AcceptedPlugin[] = [...(postcssConfig?.plugins ?? [])];
+    if (cssnanoOptions !== false) {
+      plugins.push(
+        cssnano(
+          typeof cssnanoOptions === "object"
+            ? cssnanoOptions
+            : {
+                disable: ["discardOverridden"],
+                options: { discardComments: { removeAll: true } },
+              },
+        ),
+      );
+    }
+    const processor = plugins.length > 0 ? postcss(plugins) : undefined;
+
+    async function processCSSFile(cssFile: string): Promise<string> {
+      const cssPath = path.join(distPath, cssFile);
+      try {
+        const originalCSS = await readFile(cssPath, "utf8");
+        const purge = new PurgeCSS();
+        purge.options = finalPurgeOptions;
+        if (finalPurgeOptions.variables) {
+          purge.variablesStructure.safelist =
+            finalPurgeOptions.safelist.variables;
+        }
+        const [result] = await purge.getPurgedCSS(
+          [{ raw: originalCSS }],
+          selectors,
+        );
+
+        const finalCSS = processor
+          ? (
+              await processor.process(result.css, {
+                from: undefined,
+                ...postcssConfig?.options,
+              })
+            ).css
+          : result.css;
+        await writeFile(cssPath, finalCSS);
+
+        const reduction = originalCSS.length
+          ? (
+              ((originalCSS.length - finalCSS.length) / originalCSS.length) *
+              100
+            ).toFixed(1)
+          : "0.0";
+        return `${cssFile} - ${originalCSS.length}b → ${finalCSS.length}b (${reduction}% reduction)`;
+      } catch (error) {
+        throw new Error(`Failed to process ${cssFile}`, { cause: error });
+      }
+    }
+
+    for (let i = 0; i < cssFiles.length; i += batchSize) {
+      const results = await Promise.all(
+        cssFiles.slice(i, i + batchSize).map(processCSSFile),
+      );
+      for (const result of results) logger.info(result);
+    }
+  }
 
   return {
     name: "astro-purgecss",
@@ -164,101 +243,12 @@ function purgeCSSIntegration(
         }
 
         logger.info(`Found ${cssFiles.length} CSS files to purge`);
-
-        const getExtractor = (extension: string) =>
-          extractors?.find(({ extensions }) =>
-            extensions.some((suffix) => suffix && extension.endsWith(suffix)),
-          )?.extractor;
-        const extractHTML = getExtractor(".html") ?? extractHTMLSelectors;
-        const extractJS = getExtractor(".js") ?? extractSelectors;
-        const selectors = new ExtractorResultSets([]);
-
-        for (let i = 0; i < contentFiles.length; i += batchSize) {
-          const batch = contentFiles.slice(i, i + batchSize);
-          const contents = await Promise.all(
-            batch.map(async (file) => {
-              try {
-                return await readFile(path.join(distPath, file), "utf8");
-              } catch (error) {
-                throw new Error(`Failed to read ${file}`, { cause: error });
-              }
-            }),
-          );
-
-          for (const [index, file] of batch.entries()) {
-            try {
-              const extractor = file.endsWith(".html")
-                ? extractHTML
-                : extractJS;
-              selectors.merge(await extractor(contents[index]));
-            } catch (error) {
-              throw new Error(`Failed to extract selectors from ${file}`, {
-                cause: error,
-              });
-            }
-          }
-        }
-
-        const plugins: AcceptedPlugin[] = [...(postcssConfig?.plugins ?? [])];
-        if (cssnanoOptions !== false) {
-          plugins.push(
-            cssnano(
-              typeof cssnanoOptions === "object"
-                ? cssnanoOptions
-                : {
-                    disable: ["discardOverridden"],
-                    options: { discardComments: { removeAll: true } },
-                  },
-            ),
-          );
-        }
-        const processor = plugins.length > 0 ? postcss(plugins) : undefined;
-
-        const processCSSFile = async (cssFile: string) => {
-          const cssPath = path.join(distPath, cssFile);
-          try {
-            const originalCSS = await readFile(cssPath, "utf8");
-            const purge = new PurgeCSS();
-            purge.options = finalPurgeOptions;
-            if (finalPurgeOptions.variables) {
-              purge.variablesStructure.safelist =
-                finalPurgeOptions.safelist.variables;
-            }
-            const [result] = await purge.getPurgedCSS(
-              [{ raw: originalCSS }],
-              selectors,
-            );
-
-            const finalCSS = processor
-              ? (
-                  await processor.process(result.css, {
-                    from: undefined,
-                    ...postcssConfig?.options,
-                  })
-                ).css
-              : result.css;
-            await writeFile(cssPath, finalCSS);
-
-            const reduction = originalCSS.length
-              ? (
-                  ((originalCSS.length - finalCSS.length) /
-                    originalCSS.length) *
-                  100
-                ).toFixed(1)
-              : "0.0";
-            return `${cssFile} - ${originalCSS.length}b → ${finalCSS.length}b (${reduction}% reduction)`;
-          } catch (error) {
-            throw new Error(`Failed to process ${cssFile}`, { cause: error });
-          }
-        };
-
-        for (let i = 0; i < cssFiles.length; i += batchSize) {
-          const results = await Promise.all(
-            cssFiles.slice(i, i + batchSize).map(processCSSFile),
-          );
-          for (const result of results) logger.info(result);
-        }
-
+        const selectors = await extractContentSelectors(
+          distPath,
+          contentFiles,
+          extractors,
+        );
+        await rewriteStylesheets(distPath, cssFiles, selectors, logger);
         logger.info("CSS purging completed");
       },
     },
@@ -267,4 +257,8 @@ function purgeCSSIntegration(
 
 export default purgeCSSIntegration;
 export { purgeCSSIntegration };
-export type { PurgeCSSIntegrationOptions, CSSNanoOptions, PostCSSConfig };
+export type {
+  PurgeCSSIntegrationOptions,
+  CSSNanoOptions,
+  PostCSSConfig,
+} from "./options.js";
