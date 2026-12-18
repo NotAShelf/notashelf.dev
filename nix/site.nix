@@ -50,7 +50,7 @@ in
     pnpmDeps = fetchPnpmDeps {
       pnpm = pnpm';
       inherit (finalAttrs) pname src pnpmInstallFlags;
-      hash = "sha256-9ULqGJhX7dcZw4wJqLjzWrC47NGRC7GPntP2YoepWCI=";
+      hash = "sha256-ZAiKBDsW7HO5I3OfGyM4TQDvvgI3eC4e6AVD3OIVa58=";
       fetcherVersion = 4; # https://nixos.org/manual/nixpkgs/stable/#javascript-pnpm-fetcherVersion
     };
 
