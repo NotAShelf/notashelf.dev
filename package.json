@@ -1,7 +1,7 @@
 {
   "type": "module",
   "private": true,
-  "packageManager": "pnpm@11.27.0",
+  "packageManager": "pnpm@12.9.0",
   "scripts": {
     "build": "node scripts/build.js notashelf.dev build",
     "build:web": "node scripts/build.js notashelf.dev build",
