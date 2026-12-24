@@ -54,6 +54,7 @@ async function createOutput(files: Record<string, string>) {
     logger,
     pages: [],
     assets: new Map(),
+    collections: {},
   };
   return {
     context,

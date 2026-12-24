@@ -20,6 +20,7 @@ async function transform(
     moduleType: "js",
     rawId: id,
     attributes: {},
+    phase: "evaluation",
   });
 }
 

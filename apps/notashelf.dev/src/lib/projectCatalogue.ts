@@ -1,10 +1,5 @@
 export type ProjectCategory =
-  | "nix"
-  | "tools"
-  | "desktop"
-  | "libraries"
-  | "web"
-  | "experiments";
+  "nix" | "tools" | "desktop" | "libraries" | "web" | "experiments";
 
 export interface ProjectRecord {
   id: string;

@@ -10,9 +10,5 @@ allowBuilds:
   sharp: true
 
 overrides:
-  '@types/node': 26.6.11
-  lru-cache: 11.5.4
-
-peerDependencyRules:
-  allowedVersions:
-    typescript: "6"
+  '@types/node': 26.6.12
+  lru-cache: 11.6.6

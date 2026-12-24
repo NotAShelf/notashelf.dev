@@ -59,6 +59,9 @@ export default defineConfig({
       },
 
       shiki: {
+        // Shiki's elixir grammar, pulled in by Markdown and Typst, references this
+        // grammar without registering it as a bundled language.
+        langAlias: { "elixir-heex": "heex" },
         bundledLangs: [
           // Only the languages I plan to talk about
           "nix",

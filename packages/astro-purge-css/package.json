@@ -23,10 +23,10 @@
     "astro": "^7.0.0"
   },
   "dependencies": {
-    "cssnano": "^10.0.2",
-    "glob": "^15.0.2",
+    "cssnano": "^10.2.0",
+    "glob": "^15.0.10",
     "parse5": "^8.1.1",
-    "postcss": "^8.5.34",
+    "postcss": "^8.5.35",
     "purgecss": "^9.1.0"
   },
   "scripts": {
@@ -36,8 +36,8 @@
     "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
-    "@types/node": "26.6.3",
-    "astro": "^7.4.14",
+    "@types/node": "26.6.12",
+    "astro": "^7.5.3",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   },
