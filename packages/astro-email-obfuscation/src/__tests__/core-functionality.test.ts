@@ -190,6 +190,19 @@ describe("built email pages", () => {
     dom.window.close();
   });
 
+  it("spells out the address for readers without JavaScript", async () => {
+    const source = '<a href="mailto:first.last@example.com">Contact</a>';
+    const spelledOut =
+      "<noscript><span>first [dot] last [at] example [dot] com</span></noscript>";
+
+    const result = await build(source);
+    expect(result).toContain(spelledOut);
+    expect(result).not.toContain("first.last@example.com");
+    expect(await build(source, { includeFallbacks: false })).not.toContain(
+      "<noscript>",
+    );
+  });
+
   it("keeps enclosing apostrophes outside the revealed email link", async () => {
     const result = await build(
       "<p>Contact 'user@example.com' or 'o&#39;hara@example.com'.</p>",

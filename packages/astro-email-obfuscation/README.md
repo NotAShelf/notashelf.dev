@@ -270,7 +270,7 @@ emailObfuscation({
 | `excludeSelector`  | `string`   | `".no-obfuscate"`           | CSS selector for elements to skip                |
 | `placeholder`      | `string`   | `"[Click to reveal email]"` | Text shown for clickable emails                  |
 | `redirectBaseUrl`  | `string`   | -                           | Required for the `http-redirect` method         |
-| `includeFallbacks` | `boolean`  | `true`                      | Include `<noscript>` fallbacks for accessibility |
+| `includeFallbacks` | `boolean`  | `true`                      | Include `<noscript>` fallbacks for accessibility; `rot18` spells the address out as `user [at] example [dot] com` |
 
 ## Examples
 

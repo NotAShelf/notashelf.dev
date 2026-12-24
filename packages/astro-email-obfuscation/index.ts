@@ -385,9 +385,9 @@ export default function astroEmailObfuscation(
     rot18: (email: string) => {
       const id = generateUniqueId(email, "rot18");
       const encoded = escapeHtml(rot18(email));
+      const readable = email.replace("@", " [at] ").replaceAll(".", " [dot] ");
       const fallback = includeFallbacks
-        ? '<noscript><span aria-label="Email address obfuscated - JavaScript required">' +
-          "[JavaScript required for email]</span></noscript>"
+        ? `<noscript><span>${escapeHtml(readable)}</span></noscript>`
         : "";
       return (
         `<span id="${id}" class="rot18-email" data-email="${encoded}" ` +
