@@ -83,6 +83,8 @@ export default defineConfig({
     emailObfuscation({
       methods: ["rot18"],
       placeholder: "me @ domain",
+      // SSH targets in code samples look like email addresses.
+      excludeSelector: ".no-obfuscate, code",
     }),
 
     purgeCss({
