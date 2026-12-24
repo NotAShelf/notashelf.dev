@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
-  import { SvelteDate } from "svelte/reactivity";
+  import { onMount, type Snippet } from "svelte";
   import { POSTS_PER_PAGE } from "@lib/postConstants";
   import {
     clearPostSearchState,
@@ -18,21 +17,34 @@
     hasSignificantUpdate: boolean;
   }
 
-  export let allPosts: PostData[];
-  export let currentPage: number;
-  export let baseUrl: string;
-  export let allTags: string[];
-  export let pageTitle: string = "Blog Posts";
+  interface Props {
+    allPosts: PostData[];
+    currentPage: number;
+    baseUrl: string;
+    allTags: string[];
+    pageTitle?: string;
+    "archive-link"?: Snippet;
+  }
+
+  let {
+    allPosts,
+    currentPage,
+    baseUrl,
+    allTags,
+    pageTitle = "Blog Posts",
+    "archive-link": archiveLink,
+  }: Props = $props();
 
   const DISPLAYED_PAGES = 5;
 
-  let searchQuery = "";
-  let activeTag = "";
-  let isViewingAll = false;
-  let isRecentlyUpdated = false;
+  let searchQuery = $state("");
+  let activeTag = $state("");
+  let isViewingAll = $state(false);
+  let isRecentlyUpdated = $state(false);
   let debounceTimer: ReturnType<typeof setTimeout>;
 
-  let localPage = currentPage;
+  // Follows the prop until client-side pagination overrides it.
+  let localPage = $derived(currentPage);
 
   onMount(() => {
     const state = loadPostSearchState();
@@ -51,10 +63,10 @@
     });
   }
 
-  $: filteredPosts = (() => {
+  const filteredPosts = $derived.by(() => {
     let result = allPosts;
     if (isRecentlyUpdated) {
-      const cutoff = new SvelteDate();
+      const cutoff = new Date();
       cutoff.setDate(cutoff.getDate() - 30);
       result = result.filter((p) => p.updated && new Date(p.updated) >= cutoff);
     }
@@ -70,29 +82,35 @@
       );
     }
     return result;
-  })();
+  });
 
-  $: isFiltering =
-    isViewingAll || !!searchQuery.trim() || !!activeTag || isRecentlyUpdated;
-  $: dynTotalPages = Math.max(1, Math.ceil(allPosts.length / POSTS_PER_PAGE));
-  $: clampedPage = Math.max(1, Math.min(localPage, dynTotalPages));
-  $: dynPagedPosts = allPosts.slice(
-    (clampedPage - 1) * POSTS_PER_PAGE,
-    clampedPage * POSTS_PER_PAGE,
+  const isFiltering = $derived(
+    isViewingAll || !!searchQuery.trim() || !!activeTag || isRecentlyUpdated,
   );
-  $: displayPosts = isFiltering ? filteredPosts : dynPagedPosts;
-  $: showPagination = !isFiltering && dynTotalPages > 1;
+  const dynTotalPages = $derived(
+    Math.max(1, Math.ceil(allPosts.length / POSTS_PER_PAGE)),
+  );
+  const clampedPage = $derived(Math.max(1, Math.min(localPage, dynTotalPages)));
+  const dynPagedPosts = $derived(
+    allPosts.slice(
+      (clampedPage - 1) * POSTS_PER_PAGE,
+      clampedPage * POSTS_PER_PAGE,
+    ),
+  );
+  const displayPosts = $derived(isFiltering ? filteredPosts : dynPagedPosts);
+  const showPagination = $derived(!isFiltering && dynTotalPages > 1);
 
-  $: startPage = (() => {
+  const startPage = $derived.by(() => {
     let s = Math.max(1, clampedPage - Math.floor(DISPLAYED_PAGES / 2));
     const e = Math.min(dynTotalPages, s + DISPLAYED_PAGES - 1);
     if (e - s + 1 < DISPLAYED_PAGES) s = Math.max(1, e - DISPLAYED_PAGES + 1);
     return s;
-  })();
-  $: endPage = Math.min(dynTotalPages, startPage + DISPLAYED_PAGES - 1);
-  $: pageNumbers = Array.from(
-    { length: endPage - startPage + 1 },
-    (_, i) => startPage + i,
+  });
+  const endPage = $derived(
+    Math.min(dynTotalPages, startPage + DISPLAYED_PAGES - 1),
+  );
+  const pageNumbers = $derived(
+    Array.from({ length: endPage - startPage + 1 }, (_, i) => startPage + i),
   );
 
   function handleSearchInput() {
@@ -103,7 +121,8 @@
     }, 300);
   }
 
-  function handleSearchSubmit() {
+  function handleSearchSubmit(e: SubmitEvent) {
+    e.preventDefault();
     if (searchQuery.trim() && !isViewingAll) isViewingAll = true;
     saveState();
   }
@@ -161,11 +180,10 @@
 <div class="posts-header">
   <h1 class="page-title">{pageTitle}</h1>
   <div class="header-actions">
-    <slot name="archive-link" />
+    {@render archiveLink?.()}
     <button
-      class="view-toggle"
-      class:active={isViewingAll}
-      on:click={toggleViewAll}
+      class={["view-toggle", { active: isViewingAll }]}
+      onclick={toggleViewAll}
       title="Toggle view mode"
       aria-label="Toggle between paginated and all posts view"
     >
@@ -204,14 +222,14 @@
 
 <div class="filters-container">
   <div class="search-container">
-    <form on:submit|preventDefault={handleSearchSubmit}>
+    <form onsubmit={handleSearchSubmit}>
       <input
         type="text"
         id="search-input"
         placeholder="Search posts..."
         aria-label="Search posts"
         bind:value={searchQuery}
-        on:input={handleSearchInput}
+        oninput={handleSearchInput}
       />
       <button type="submit" class="search-button" aria-label="Search">
         <svg
@@ -231,7 +249,7 @@
         <button
           type="button"
           class="clear-search"
-          on:click={clearSearch}
+          onclick={clearSearch}
           aria-label="Clear search"
         >
           <svg
@@ -255,17 +273,15 @@
     <div class="tags-wrap">
       <button
         type="button"
-        class="tag-filter"
-        class:active={!activeTag && !isRecentlyUpdated}
-        on:click={() => handleTagSelect("")}
+        class={["tag-filter", { active: !activeTag && !isRecentlyUpdated }]}
+        onclick={() => handleTagSelect("")}
       >
         All
       </button>
       <button
         type="button"
-        class="tag-filter"
-        class:active={isRecentlyUpdated}
-        on:click={handleRecentlyUpdated}
+        class={["tag-filter", { active: isRecentlyUpdated }]}
+        onclick={handleRecentlyUpdated}
         title="Show recently updated posts"
         aria-label="Filter posts updated in the last 30 days"
       >
@@ -274,9 +290,8 @@
       {#each allTags as tag (tag)}
         <button
           type="button"
-          class="tag-filter"
-          class:active={activeTag === tag}
-          on:click={() => handleTagSelect(tag)}
+          class={["tag-filter", { active: activeTag === tag }]}
+          onclick={() => handleTagSelect(tag)}
         >
           {tag}
         </button>
@@ -298,7 +313,7 @@
       />
     </svg>
     <p>No posts found matching your criteria</p>
-    <button type="button" class="reset-filters" on:click={resetFilters}>
+    <button type="button" class="reset-filters" onclick={resetFilters}>
       Reset filters
     </button>
   </div>
@@ -339,12 +354,11 @@
 {#if showPagination}
   <nav class="pagination" aria-label="Pagination">
     <button
-      class="pagination-link prev"
-      class:disabled={clampedPage <= 1}
+      class={["pagination-link prev", { disabled: clampedPage <= 1 }]}
       aria-label="Previous page"
       aria-disabled={clampedPage <= 1}
       disabled={clampedPage <= 1}
-      on:click={() => goToPage(clampedPage - 1)}
+      onclick={() => goToPage(clampedPage - 1)}
     >
       <svg
         class="chevron-icon"
@@ -361,7 +375,7 @@
     </button>
 
     {#if startPage > 1}
-      <button class="pagination-link" on:click={() => goToPage(1)}>1</button>
+      <button class="pagination-link" onclick={() => goToPage(1)}>1</button>
       {#if startPage > 2}
         <span class="pagination-ellipsis">...</span>
       {/if}
@@ -369,10 +383,9 @@
 
     {#each pageNumbers as page (page)}
       <button
-        class="pagination-link"
-        class:active={clampedPage === page}
+        class={["pagination-link", { active: clampedPage === page }]}
         aria-current={clampedPage === page ? "page" : undefined}
-        on:click={() => goToPage(page)}
+        onclick={() => goToPage(page)}
       >
         {page}
       </button>
@@ -382,18 +395,20 @@
       {#if endPage < dynTotalPages - 1}
         <span class="pagination-ellipsis">...</span>
       {/if}
-      <button class="pagination-link" on:click={() => goToPage(dynTotalPages)}>
+      <button class="pagination-link" onclick={() => goToPage(dynTotalPages)}>
         {dynTotalPages}
       </button>
     {/if}
 
     <button
-      class="pagination-link next"
-      class:disabled={clampedPage >= dynTotalPages}
+      class={[
+        "pagination-link next",
+        { disabled: clampedPage >= dynTotalPages },
+      ]}
       aria-label="Next page"
       aria-disabled={clampedPage >= dynTotalPages}
       disabled={clampedPage >= dynTotalPages}
-      on:click={() => goToPage(clampedPage + 1)}
+      onclick={() => goToPage(clampedPage + 1)}
     >
       <svg
         class="chevron-icon"

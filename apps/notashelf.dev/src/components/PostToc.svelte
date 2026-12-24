@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { onMount, onDestroy } from "svelte";
-  import { SvelteSet } from "svelte/reactivity";
+  import { onMount } from "svelte";
 
   export interface Heading {
     id: string;
@@ -8,11 +7,14 @@
     level: number;
   }
 
-  export let headings: Heading[];
-  export let itemClass: string = "toc-item";
+  interface Props {
+    headings: Heading[];
+    itemClass?: string;
+  }
 
-  let activeId = "";
-  let observer: IntersectionObserver | null = null;
+  let { headings, itemClass = "toc-item" }: Props = $props();
+
+  let activeId = $state("");
 
   onMount(() => {
     const els = headings
@@ -21,9 +23,9 @@
 
     if (!els.length) return;
 
-    const visible = new SvelteSet<string>();
+    const visible = new Set<string>();
 
-    observer = new IntersectionObserver(
+    const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) visible.add(entry.target.id);
@@ -35,10 +37,9 @@
       { rootMargin: "-80px 0px -30% 0px", threshold: 0 },
     );
 
-    els.forEach((el) => observer!.observe(el));
+    els.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
   });
-
-  onDestroy(() => observer?.disconnect());
 
   function handleClick(e: MouseEvent, id: string) {
     e.preventDefault();
@@ -52,9 +53,12 @@
 {#each headings as heading (heading.id)}
   <a
     href={`#${heading.id}`}
-    class={`${itemClass} level-${heading.level}`}
-    class:active={activeId === heading.id}
-    on:click={(e) => handleClick(e, heading.id)}
+    class={[
+      itemClass,
+      `level-${heading.level}`,
+      { active: activeId === heading.id },
+    ]}
+    onclick={(e) => handleClick(e, heading.id)}
     >{heading.text}</a
   >
 {/each}

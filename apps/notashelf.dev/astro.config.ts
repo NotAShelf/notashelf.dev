@@ -90,13 +90,13 @@ export default defineConfig({
         "archive-banner",
         "visible",
         "animate",
-        // PostToc.svelte: applied via class="" template strings and class:active directive
+        // PostToc.svelte: applied via the class={[...]} attribute
         "toc-item",
         "toc-sidebar-item",
         "level-2",
         "level-3",
         "active",
-        // PostSearch.svelte: class:disabled on pagination links
+        // PostSearch.svelte: toggled on pagination links
         "disabled",
       ],
       postcss: {
