@@ -1,12 +1,7 @@
 ---
-const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+import { navItems } from "@lib/navigation";
 
-const secondaryNavItems = [
-  { title: "Projects", url: "/projects" },
-  { title: "Posts", url: "/posts" },
-  { title: "Lists", url: "/lists" },
-  { title: "About", url: "/about" },
-];
+const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
 ---
 
 <div class="nav-outer">
@@ -17,7 +12,7 @@ const secondaryNavItems = [
       </a>
     </div>
     <div class="nav-right">
-      {secondaryNavItems.map((item, index) => {
+      {navItems.map((item, index) => {
         const isActive = currentPath.startsWith(item.url);
         return (
           <a

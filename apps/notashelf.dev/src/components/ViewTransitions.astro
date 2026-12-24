@@ -1,0 +1,110 @@
+---
+import { navItems } from "@lib/navigation";
+
+const nav = ["/", ...navItems.map(({ url }) => url)];
+
+// The style and script below are inlined because the browser needs both before
+// the page's first render. Render this component in <head>.
+---
+
+<style is:inline>
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+  }
+</style>
+<script is:inline define:vars={{ nav }}>
+  function navIndex(url) {
+    // Archived posts sit under Posts.
+    const path = new URL(url).pathname.replace(/^\/archive(?=\/|$)/, "/posts");
+    return nav.findIndex((item) =>
+      item === "/"
+        ? path === "/"
+        : path === item || path.startsWith(`${item}/`),
+    );
+  }
+
+  addEventListener("pagereveal", (event) => {
+    if (!event.viewTransition) return;
+    const root = document.documentElement;
+    // Page entrance animations would play on top of the transition.
+    root.classList.add("view-transitioned");
+
+    const from = window.navigation?.activation?.from?.url;
+    const previous = from ? navIndex(from) : -1;
+    const current = navIndex(location.href);
+    const direction =
+      previous < 0 || current < 0 ? 0 : Math.sign(current - previous);
+    root.style.setProperty("--nav-direction", direction);
+  });
+</script>
+
+<style lang="scss" is:global>
+  @use "../styles/variables" as *;
+
+  // Stays still while the page moves behind it.
+  .nav-outer {
+    view-transition-name: navbar;
+  }
+
+  ::view-transition {
+    background: $primary;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-old(root) {
+    animation: page-leave 130ms ease-in both;
+  }
+
+  ::view-transition-new(root) {
+    animation: page-enter 190ms 90ms ease-out both;
+  }
+
+  @keyframes page-leave {
+    60% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: perspective(1200px)
+        translateX(calc(var(--nav-direction, 0) * -12%))
+        rotateY(calc(var(--nav-direction, 0) * 10deg)) scale(0.8);
+    }
+  }
+
+  @keyframes page-enter {
+    from {
+      opacity: 0;
+      transform: perspective(1200px)
+        translateX(calc(var(--nav-direction, 0) * 12%))
+        rotateY(calc(var(--nav-direction, 0) * -10deg)) scale(0.8);
+    }
+    40% {
+      opacity: 1;
+    }
+  }
+
+  .view-transitioned {
+    .fade-in {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+
+    .reveal-text::after,
+    .reveal-text-up::after {
+      content: none !important;
+    }
+
+    .reveal-text-fade {
+      opacity: 1 !important;
+      filter: none !important;
+      animation: none !important;
+    }
+  }
+</style>
