@@ -95,6 +95,7 @@ const sourceHref = `${postSrc}/blob/${gitRevision}/${
 >
   <div
     id="reading-progress"
+    class="js-only"
     role="progressbar"
     aria-label="Reading progress"
     aria-valuemin={0}
@@ -102,12 +103,16 @@ const sourceHref = `${postSrc}/blob/${gitRevision}/${
     aria-valuenow={0}
   ></div>
   {showToc && (
-    <nav class="toc-sidebar" aria-hidden="true" aria-label="Page navigation">
+    <nav
+      class="toc-sidebar js-only"
+      aria-hidden="true"
+      aria-label="Page navigation"
+    >
       <PostToc headings={headings} itemClass="toc-sidebar-item" client:load />
     </nav>
   )}
 
-  <button class="back-to-top" aria-label="Back to top">↑</button>
+  <button class="back-to-top js-only" aria-label="Back to top">↑</button>
 
   <article class="post">
     <h1 class="post-title" id="post-title">
@@ -200,8 +205,9 @@ const sourceHref = `${postSrc}/blob/${gitRevision}/${
 <style lang="scss">
   @use "../styles/global" as *;
 
+  // Replaced by the sidenotes that post-enhancements.ts builds.
   @media (min-width: 1250px) {
-    :global(.footnotes) {
+    :global(.js .footnotes) {
       display: none;
     }
   }

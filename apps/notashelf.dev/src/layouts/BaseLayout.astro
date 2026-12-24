@@ -23,6 +23,10 @@ const {
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- Styles that rely on JavaScript are scoped to this class, see base.scss -->
+    <script is:inline>
+      document.documentElement.classList.add("js");
+    </script>
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, user-scalable=yes"

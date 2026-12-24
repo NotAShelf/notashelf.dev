@@ -140,19 +140,6 @@ if (featuredPosts.length >= 3) {
   @use "sass:color";
 
   // Animations
-  .fade-in {
-    opacity: 0;
-    transform: translateY(10px);
-    transition:
-      opacity 0.6s ease-out,
-      transform 0.6s ease-out;
-
-    &.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
   .reveal-text {
     position: relative;
     overflow: hidden;

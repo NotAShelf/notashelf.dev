@@ -60,11 +60,12 @@ if (mode === "featured") {
       { "recent-projects": mode === "recent" },
     ]}
   >
-    {displayProjects.map((project) => (
+    {/* Without JavaScript, the first few projects stand in for the random pick. */}
+    {displayProjects.map((project, index) => (
       <ProjectCard
         project={project}
         data-project-id={project.id}
-        class="pre-shuffle-hide"
+        class={index >= shuffleCount ? "pre-shuffle-hide" : undefined}
       />
     ))}
   </div>
@@ -156,7 +157,7 @@ if (mode === "featured") {
     display: none !important;
   }
 
-  .pre-shuffle-hide-grid {
+  :global(.js) .pre-shuffle-hide-grid {
     visibility: hidden !important;
     opacity: 0 !important;
     pointer-events: none !important;

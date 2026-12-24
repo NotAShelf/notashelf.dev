@@ -169,10 +169,17 @@
     });
   }
 
-  function goToPage(page: number) {
-    localPage = Math.max(1, Math.min(page, dynTotalPages));
-    const url = localPage === 1 ? baseUrl : `${baseUrl}/${localPage}`;
-    history.pushState({ page: localPage }, "", url);
+  function pageUrl(page: number): string {
+    return page === 1 ? baseUrl : `${baseUrl}/${page}`;
+  }
+
+  // Paginates in place; without JavaScript the links load the static pages.
+  function goToPage(e: MouseEvent, page: number) {
+    // Leave "open in new tab" and similar to the browser.
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    localPage = page;
+    history.pushState({ page }, "", pageUrl(page));
     saveState();
   }
 </script>
@@ -182,7 +189,7 @@
   <div class="header-actions">
     {@render archiveLink?.()}
     <button
-      class={["view-toggle", { active: isViewingAll }]}
+      class={["view-toggle js-only", { active: isViewingAll }]}
       onclick={toggleViewAll}
       title="Toggle view mode"
       aria-label="Toggle between paginated and all posts view"
@@ -220,7 +227,13 @@
   </div>
 </div>
 
-<div class="filters-container">
+<noscript>
+  <p class="search-noscript">
+    Enable JavaScript to search and filter posts, or browse the pages below.
+  </p>
+</noscript>
+
+<div class="filters-container js-only">
   <div class="search-container">
     <form onsubmit={handleSearchSubmit}>
       <input
@@ -353,12 +366,12 @@
 
 {#if showPagination}
   <nav class="pagination" aria-label="Pagination">
-    <button
+    <a
+      href={clampedPage > 1 ? pageUrl(clampedPage - 1) : undefined}
       class={["pagination-link prev", { disabled: clampedPage <= 1 }]}
       aria-label="Previous page"
       aria-disabled={clampedPage <= 1}
-      disabled={clampedPage <= 1}
-      onclick={() => goToPage(clampedPage - 1)}
+      onclick={(e) => goToPage(e, clampedPage - 1)}
     >
       <svg
         class="chevron-icon"
@@ -372,43 +385,53 @@
           d="M169.4 297.4C156.9 309.9 156.9 330.2 169.4 342.7L361.4 534.7C373.9 547.2 394.2 547.2 406.7 534.7C419.2 522.2 419.2 501.9 406.7 489.4L237.3 320L406.6 150.6C419.1 138.1 419.1 117.8 406.6 105.3C394.1 92.8 373.8 92.8 361.3 105.3L169.3 297.3z"
         />
       </svg>
-    </button>
+    </a>
 
     {#if startPage > 1}
-      <button class="pagination-link" onclick={() => goToPage(1)}>1</button>
+      <a
+        href={pageUrl(1)}
+        class="pagination-link"
+        onclick={(e) => goToPage(e, 1)}
+        >1</a
+      >
       {#if startPage > 2}
         <span class="pagination-ellipsis">...</span>
       {/if}
     {/if}
 
     {#each pageNumbers as page (page)}
-      <button
+      <a
+        href={pageUrl(page)}
         class={["pagination-link", { active: clampedPage === page }]}
         aria-current={clampedPage === page ? "page" : undefined}
-        onclick={() => goToPage(page)}
+        onclick={(e) => goToPage(e, page)}
       >
         {page}
-      </button>
+      </a>
     {/each}
 
     {#if endPage < dynTotalPages}
       {#if endPage < dynTotalPages - 1}
         <span class="pagination-ellipsis">...</span>
       {/if}
-      <button class="pagination-link" onclick={() => goToPage(dynTotalPages)}>
+      <a
+        href={pageUrl(dynTotalPages)}
+        class="pagination-link"
+        onclick={(e) => goToPage(e, dynTotalPages)}
+      >
         {dynTotalPages}
-      </button>
+      </a>
     {/if}
 
-    <button
+    <a
+      href={clampedPage < dynTotalPages ? pageUrl(clampedPage + 1) : undefined}
       class={[
         "pagination-link next",
         { disabled: clampedPage >= dynTotalPages },
       ]}
       aria-label="Next page"
       aria-disabled={clampedPage >= dynTotalPages}
-      disabled={clampedPage >= dynTotalPages}
-      onclick={() => goToPage(clampedPage + 1)}
+      onclick={(e) => goToPage(e, clampedPage + 1)}
     >
       <svg
         class="chevron-icon"
@@ -422,7 +445,7 @@
           d="M471.1 297.4C483.6 309.9 483.6 330.2 471.1 342.7L279.1 534.7C266.6 547.2 246.3 547.2 233.8 534.7C221.3 522.2 221.3 501.9 233.8 489.4L403.2 320L233.9 150.6C221.4 138.1 221.4 117.8 233.9 105.3C246.4 92.8 266.7 92.8 279.2 105.3L471.2 297.3z"
         />
       </svg>
-    </button>
+    </a>
   </nav>
 {/if}
 
@@ -479,6 +502,11 @@
       width: 0.9rem;
       height: 0.9rem;
     }
+  }
+
+  .search-noscript {
+    color: vars.$text-subtle;
+    font-size: 0.9rem;
   }
 
   .filters-container {

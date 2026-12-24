@@ -5,10 +5,11 @@ import { Icon } from "astro-icon/components";
 interface Props {
   project: ProjectEntry;
   maxTagsToShow?: number;
+  class?: string;
   "data-project-id"?: string;
 }
 
-const { project, maxTagsToShow = 3, ...rest } = Astro.props;
+const { project, maxTagsToShow = 3, class: className, ...rest } = Astro.props;
 
 // Format project date
 const formatDate = (date?: Date) => {
@@ -63,7 +64,10 @@ const sourceIcon = forge?.icon ?? "code-branch";
 const sourceName = forge?.name ?? sourceHost;
 ---
 
-<div class={`project-card ${!project.data.active ? "inactive" : ""}`} {...rest}>
+<div
+  class:list={["project-card", { inactive: !project.data.active }, className]}
+  {...rest}
+>
   <div class="project-content">
     <h3 class="project-title">
       <a

@@ -152,8 +152,13 @@ footer {
   }
 }
 
+// Controls that do nothing without JavaScript. BaseLayout sets `.js` on <html>.
+html:not(.js) .js-only {
+  display: none !important;
+}
+
 // Animation utilities
-.fade-in {
+.js .fade-in {
   opacity: 0;
   transform: translateY(10px);
   transition:
@@ -169,7 +174,7 @@ footer {
   }
 }
 
-.fade-in.visible {
+.js .fade-in.visible {
   opacity: 1;
   transform: translateY(0);
 }

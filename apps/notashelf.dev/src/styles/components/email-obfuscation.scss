@@ -1,5 +1,12 @@
 @use "../variables" as *;
 
+// The revealer needs JavaScript; its <noscript> sibling shows the address instead.
+@media (scripting: none) {
+  .rot18-email {
+    display: none !important;
+  }
+}
+
 // Hide decoy elements
 .email-decoy,
 .email-noise {
