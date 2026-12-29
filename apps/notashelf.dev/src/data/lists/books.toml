@@ -1,12 +1,11 @@
-description = "Books I've read, rated out of five."
+description = "Books I've read, including my 2027 reading list. Ratings are out of five."
 icon        = "layer-group"
 order       = 1
 title       = "Books"
 
 # Fields: subtitle is the author, year (optional) shows right-aligned, rating is
 # an optional 1-5 score, url links the title, note is an optional one-liner.
-# Reference books come first (by year), then fiction grouped by author in
-# reading order.
+# Reference books come first, then books grouped by author.
 [[items]]
 rating   = 4
 subtitle = "George Pólya"
@@ -105,20 +104,66 @@ url      = "https://openlibrary.org/works/OL15358691W"
 year     = "2010"
 
 [[items]]
+rating   = 4
+subtitle = "Brandon Sanderson"
+title    = "The Frugal Wizard's Handbook for Surviving Medieval England"
+url      = "https://openlibrary.org/isbn/9781250899682"
+year     = "2023"
+
+[[items]]
+rating   = 4
+subtitle = "Brandon Sanderson"
+title    = "Tress of the Emerald Sea"
+url      = "https://openlibrary.org/isbn/9781250899668"
+year     = "2023"
+
+[[items]]
 note     = "Malazan Book of the Fallen, book 1."
-rating   = 5
+rating   = 4
 subtitle = "Steven Erikson"
 title    = "Gardens of the Moon"
-url      = "https://openlibrary.org/works/OL5734756W"
+url      = "https://openlibrary.org/isbn/9781804995518"
 year     = "1999"
 
 [[items]]
 note     = "Malazan Book of the Fallen, book 2."
-rating   = 5
+rating   = 4
 subtitle = "Steven Erikson"
 title    = "Deadhouse Gates"
-url      = "https://openlibrary.org/works/OL5734770W"
+url      = "https://openlibrary.org/isbn/9781804995556"
 year     = "2000"
+
+[[items]]
+note     = "Malazan Book of the Fallen, book 3."
+rating   = 4
+subtitle = "Steven Erikson"
+title    = "Memories of Ice"
+url      = "https://openlibrary.org/isbn/9781804995532"
+year     = "2001"
+
+[[items]]
+note     = "Malazan Book of the Fallen, book 4."
+rating   = 4
+subtitle = "Steven Erikson"
+title    = "House of Chains"
+url      = "https://openlibrary.org/isbn/9781804995549"
+year     = "2002"
+
+[[items]]
+note     = "Malazan Book of the Fallen, book 5."
+rating   = 4
+subtitle = "Steven Erikson"
+title    = "Midnight Tides"
+url      = "https://openlibrary.org/isbn/9781804995525"
+year     = "2004"
+
+[[items]]
+note     = "Malazan Book of the Fallen, book 6."
+rating   = 4
+subtitle = "Steven Erikson"
+title    = "The Bonehunters"
+url      = "https://openlibrary.org/isbn/9781804995228"
+year     = "2006"
 
 [[items]]
 note     = "The Kingkiller Chronicle, book 1."
@@ -143,3 +188,130 @@ subtitle = "Ken Liu"
 title    = "The Grace of Kings"
 url      = "https://openlibrary.org/works/OL19831623W"
 year     = "2015"
+
+[[items]]
+note     = "Raven's Shadow, book 1."
+rating   = 4
+subtitle = "Anthony Ryan"
+title    = "Blood Song"
+url      = "https://openlibrary.org/isbn/9780356502489"
+year     = "2011"
+
+[[items]]
+note     = "Raven's Shadow, book 2."
+rating   = 4
+subtitle = "Anthony Ryan"
+title    = "Tower Lord"
+url      = "https://openlibrary.org/isbn/9780356502434"
+year     = "2014"
+
+[[items]]
+note     = "Raven's Shadow, book 3."
+rating   = 4
+subtitle = "Anthony Ryan"
+title    = "Queen of Fire"
+url      = "https://openlibrary.org/isbn/9780356502519"
+year     = "2015"
+
+[[items]]
+note     = "The Green Bone Saga, book 1."
+rating   = 3
+subtitle = "Fonda Lee"
+title    = "Jade City"
+url      = "https://openlibrary.org/isbn/9780356510514"
+year     = "2017"
+
+[[items]]
+note     = "The Green Bone Saga, book 2."
+rating   = 5
+subtitle = "Fonda Lee"
+title    = "Jade War"
+url      = "https://openlibrary.org/isbn/9780356510538"
+year     = "2019"
+
+[[items]]
+rating   = 4
+subtitle = "William Shakespeare"
+title    = "Macbeth"
+url      = "https://openlibrary.org/isbn/9780743477109"
+year     = "1623"
+
+[[items]]
+rating   = 4
+subtitle = "William Shakespeare"
+title    = "Hamlet"
+url      = "https://openlibrary.org/isbn/9781451669411"
+year     = "1603"
+
+[[items]]
+rating   = 4
+subtitle = "M. L. Rio"
+title    = "If We Were Villains"
+url      = "https://openlibrary.org/isbn/9781785656477"
+year     = "2017"
+
+[[items]]
+rating   = 5
+subtitle = "Henry David Thoreau"
+title    = "Walden"
+url      = "https://openlibrary.org/isbn/9781784872410"
+year     = "1854"
+
+[[items]]
+rating   = 4
+subtitle = "Paul Auster"
+title    = "Sunset Park"
+url      = "https://openlibrary.org/isbn/9780571258802"
+year     = "2010"
+
+[[items]]
+rating   = 4
+subtitle = "Mark Z. Danielewski"
+title    = "House of Leaves"
+url      = "https://openlibrary.org/isbn/9780375703768"
+year     = "2000"
+
+[[items]]
+rating   = 3
+subtitle = "Sam Osman"
+title    = "Quicksilver"
+url      = "https://openlibrary.org/isbn/9781407105734"
+year     = "2010"
+
+[[items]]
+note     = "Gentleman Bastard, book 1."
+rating   = 5
+subtitle = "Scott Lynch"
+title    = "The Lies of Locke Lamora"
+url      = "https://openlibrary.org/isbn/9780593725429"
+year     = "2006"
+
+[[items]]
+note     = "Gentleman Bastard, book 2."
+rating   = 5
+subtitle = "Scott Lynch"
+title    = "Red Seas Under Red Skies"
+url      = "https://openlibrary.org/isbn/9780575079670"
+year     = "2007"
+
+[[items]]
+note     = "Gentleman Bastard, book 3."
+rating   = 5
+subtitle = "Scott Lynch"
+title    = "The Republic of Thieves"
+url      = "https://openlibrary.org/isbn/9780553588965"
+year     = "2013"
+
+[[items]]
+rating   = 4
+subtitle = "Homer"
+title    = "The Odyssey"
+url      = "https://openlibrary.org/isbn/9780393356250"
+year     = "c. 8th century BCE"
+
+[[items]]
+rating   = 5
+subtitle = "Hasan Âli Yücel"
+title    = "Good Citizen, Good Person"
+url      = "https://www.iskultur.com.tr/iyi-vatandas-iyi-insan.aspx"
+year     = "1956"

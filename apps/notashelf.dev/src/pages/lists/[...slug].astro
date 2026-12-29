@@ -4,18 +4,30 @@ import type { ListEntry } from "@lib/types";
 import { Icon } from "astro-icon/components";
 import { getCollection } from "astro:content";
 
-// Each TOML file in src/data/lists is one list, rendered in `order` order.
-const lists = (await getCollection("lists")) as ListEntry[];
-const sortedLists = lists.sort((a, b) => {
-  const orderA = a.data.order ?? 0;
-  const orderB = b.data.order ?? 0;
-  if (orderA !== orderB) return orderA - orderB;
-  return a.id.localeCompare(b.id);
-});
+export async function getStaticPaths() {
+  const lists = (await getCollection("lists")) as ListEntry[];
+  const sortedLists = lists.sort((a, b) => {
+    const orderA = a.data.order ?? 0;
+    const orderB = b.data.order ?? 0;
+    if (orderA !== orderB) return orderA - orderB;
+    return a.id.localeCompare(b.id);
+  });
+  const links = sortedLists.map(({ id, data }, index) => ({
+    title: data.title,
+    icon: data.icon,
+    href: index === 0 ? "/lists" : `/lists/${id}`,
+  }));
+  return sortedLists.map((list, index) => ({
+    params: { slug: index === 0 ? undefined : list.id },
+    props: { list, links, index },
+  }));
+}
+
+const { list, links, index } = Astro.props;
 ---
 
 <BaseLayout
-  title="Lists"
+  title={`${list.data.title} | Lists`}
   description="Books I've read, blogs I follow, and other lists I keep."
 >
   <div class="lists-container">
@@ -26,85 +38,87 @@ const sortedLists = lists.sort((a, b) => {
         of.
       </p>
 
-      {sortedLists.length > 1 && (
-        <nav class="lists-nav" aria-label="Jump to a list">
-          {sortedLists.map((list) => (
-            <a class="lists-nav-link" href={`#${list.id}`}>
-              {list.data.icon && (
-                <Icon name={list.data.icon} class="nav-icon" />
+      {links.length > 1 && (
+        <nav class="lists-nav" aria-label="Lists">
+          {links.map((link, i) => (
+            <a class="lists-nav-link" href={link.href} aria-current={i === index ? "page" : undefined}>
+              {link.icon && (
+                <Icon name={link.icon} class="nav-icon" />
               )}
-              {list.data.title}
+              {link.title}
             </a>
           ))}
         </nav>
       )}
     </div>
 
-    {sortedLists.map((list) => (
-      <section id={list.id} class="list-section">
-        <div class="list-heading">
-          {list.data.icon && <Icon name={list.data.icon} class="list-icon" />}
-          <h2 class="list-title">{list.data.title}</h2>
-          <span class="list-count">{list.data.items.length}</span>
-        </div>
+    <section id={list.id}>
+      <div class="list-heading">
+        {list.data.icon && <Icon name={list.data.icon} class="list-icon" />}
+        <h2 class="list-title">{list.data.title}</h2>
+        <span class="list-count">{list.data.items.length}</span>
+      </div>
 
-        {list.data.description && (
-          <p class="list-description">{list.data.description}</p>
-        )}
+      {list.data.description && (
+        <p class="list-description">{list.data.description}</p>
+      )}
 
-        {list.data.items.length > 0 ? (
-          <ul class="list-items">
-            {list.data.items.map((item) => (
-              <li class="list-item">
-                <div class="item-row">
-                  <span class="item-title">
-                    {item.url ? (
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {item.title}
-                      </a>
-                    ) : (
-                      item.title
-                    )}
-                  </span>
-                  {item.subtitle && (
-                    <span class="item-subtitle">{item.subtitle}</span>
-                  )}
-                  {item.rating && (
-                    <span
-                      class="item-rating"
-                      role="img"
-                      aria-label={`Rated ${item.rating} out of 5`}
+      {list.data.items.length > 0 ? (
+        <ul class="list-items">
+          {list.data.items.map((item) => (
+            <li class="list-item">
+              <div class="item-row">
+                <span class="item-title">
+                  {item.url ? (
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
                     >
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <Icon
-                          name="star"
-                          class={
-                            n <= (item.rating ?? 0) ? "star filled" : "star"
-                          }
-                        />
-                      ))}
-                    </span>
+                      {item.title}
+                    </a>
+                  ) : (
+                    item.title
                   )}
-                  {item.year && <span class="item-year">{item.year}</span>}
-                </div>
-                {item.note && <p class="item-note">{item.note}</p>}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p class="list-empty">Nothing here yet.</p>
-        )}
-      </section>
-    ))}
+                </span>
+                {item.subtitle && (
+                  <span class="item-subtitle">{item.subtitle}</span>
+                )}
+                {item.rating && (
+                  <span
+                    class="item-rating"
+                    role="img"
+                    aria-label={`Rated ${item.rating} out of 5`}
+                  >
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <Icon
+                        name="star"
+                        class={
+                          n <= (item.rating ?? 0) ? "star filled" : "star"
+                        }
+                      />
+                    ))}
+                  </span>
+                )}
+                {item.year && <span class="item-year">{item.year}</span>}
+              </div>
+              {item.note && <p class="item-note">{item.note}</p>}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="list-empty">Nothing here yet.</p>
+      )}
+    </section>
+    <nav class="pager" aria-label="List pagination">
+      {links[index - 1] && <a rel="prev" href={links[index - 1].href}>&larr; {links[index - 1].title}</a>}
+      {links[index + 1] && <a rel="next" href={links[index + 1].href}>{links[index + 1].title} &rarr;</a>}
+    </nav>
   </div>
 </BaseLayout>
 
 <style lang="scss">
-  @use "../styles/global" as *;
+  @use "../../styles/global" as *;
 
   .lists-container {
     max-width: var(--container-width, 1200px);
@@ -130,7 +144,6 @@ const sortedLists = lists.sort((a, b) => {
     margin-bottom: 1.25rem;
   }
 
-  // In-page jump links between lists.
   .lists-nav {
     display: flex;
     flex-wrap: wrap;
@@ -154,6 +167,11 @@ const sortedLists = lists.sort((a, b) => {
       background-color 0.2s ease,
       border-color 0.2s ease;
 
+    &[aria-current] {
+      color: $secondary;
+      border-color: currentColor;
+    }
+
     &:hover {
       color: $secondary;
       border-color: $border-medium;
@@ -166,12 +184,16 @@ const sortedLists = lists.sort((a, b) => {
     }
   }
 
-  .list-section {
-    margin-bottom: 3rem;
-    scroll-margin-top: 90px;
+  .pager {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid $border-light;
 
-    &:last-child {
-      margin-bottom: 0;
+    [rel="next"] {
+      margin-left: auto;
+      text-align: right;
     }
   }
 
