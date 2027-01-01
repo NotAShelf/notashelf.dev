@@ -48,7 +48,7 @@ stdenv.mkDerivation (finalAttrs: {
   pnpmDeps = fetchPnpmDeps {
     inherit pnpm;
     inherit (finalAttrs) pname src pnpmInstallFlags;
-    hash = "sha256-4oHMR1WRogqTYGAjuhg04DBKGWZTfEt+cwQHsBPAFAk=";
+    hash = "sha256-qUTuvIW+tMquqYlWBJu+Uaw/F02lPBIejMxMcrrACxM=";
     fetcherVersion = 5; # https://nixos.org/manual/nixpkgs/stable/#javascript-pnpm-fetcherVersion
   };
 
